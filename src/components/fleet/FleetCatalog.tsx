@@ -23,6 +23,7 @@ import {
   SelectField,
   type CarCardVehicle,
 } from "@/components/ui";
+import { useSavedCompare } from "@/providers/SavedCompareProvider";
 
 const LOCATION_OPTIONS = [
   { label: "All Hubs", value: "" },
@@ -91,6 +92,7 @@ interface PaginatedCarsResponse {
 
 export default function FleetCatalog() {
   const searchParams = useSearchParams();
+  const { savedIds, compareIds, toggleSave, toggleCompare } = useSavedCompare();
   const [cars, setCars] = useState<CarCardVehicle[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -439,6 +441,10 @@ export default function FleetCatalog() {
                 car={car}
                 variant="catalog"
                 href={`/fleet/${car._id}`}
+                isSaved={savedIds.includes(car._id)}
+                isCompared={compareIds.includes(car._id)}
+                onToggleSave={toggleSave}
+                onToggleCompare={toggleCompare}
               />
             ))}
           </div>
@@ -450,6 +456,10 @@ export default function FleetCatalog() {
                 car={car}
                 variant="row"
                 href={`/fleet/${car._id}`}
+                isSaved={savedIds.includes(car._id)}
+                isCompared={compareIds.includes(car._id)}
+                onToggleSave={toggleSave}
+                onToggleCompare={toggleCompare}
               />
             ))}
           </div>

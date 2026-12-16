@@ -29,6 +29,7 @@ import {
 } from "@/components/ui";
 import { CHAUFFEUR_DAILY_RATE_USD } from "@/lib/pricing-constants";
 import { formatCurrency, normalizeCarImage, parsePrice } from "@/lib/format";
+import { useSavedCompare } from "@/providers/SavedCompareProvider";
 import type { CarReview } from "@/types";
 import Orbit3DViewer from "./Orbit3DViewer";
 
@@ -74,8 +75,9 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
   const [ratingCount, setRatingCount] = useState<number>(car.ratingCount || 0);
   const [loadingAvailability, setLoadingAvailability] = useState(true);
 
-  const [isSaved, setIsSaved] = useState(false);
-  const [isCompared, setIsCompared] = useState(false);
+  const { savedIds, compareIds, toggleSave, toggleCompare } = useSavedCompare();
+  const isSaved = savedIds.includes(car._id);
+  const isCompared = compareIds.includes(car._id);
 
   const today = useMemo(() => startOfDay(new Date()), []);
   const [dateRange, setDateRange] = useState<DateRangeValue>({
@@ -112,54 +114,10 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
         if (active) setLoadingAvailability(false);
       });
 
-    try {
-      const saved = JSON.parse(localStorage.getItem("carola-saved-ids") || "[]");
-      if (Array.isArray(saved)) setIsSaved(saved.includes(car._id));
-      const compared = JSON.parse(
-        localStorage.getItem("carola-compare-ids") || "[]"
-      );
-      if (Array.isArray(compared)) setIsCompared(compared.includes(car._id));
-    } catch {
-      // ignore storage failure
-    }
-
     return () => {
       active = false;
     };
   }, [car._id]);
-
-  const toggleLocalSaved = () => {
-    try {
-      const raw = JSON.parse(localStorage.getItem("carola-saved-ids") || "[]");
-      const list: string[] = Array.isArray(raw) ? raw : [];
-      const next = list.includes(car._id)
-        ? list.filter((id) => id !== car._id)
-        : [...list, car._id];
-      localStorage.setItem("carola-saved-ids", JSON.stringify(next));
-      setIsSaved(next.includes(car._id));
-      window.dispatchEvent(new CustomEvent("carola-saved-change"));
-    } catch {
-      // ignore
-    }
-  };
-
-  const toggleLocalCompare = () => {
-    try {
-      const raw = JSON.parse(localStorage.getItem("carola-compare-ids") || "[]");
-      const list: string[] = Array.isArray(raw) ? raw : [];
-      let next: string[];
-      if (list.includes(car._id)) {
-        next = list.filter((id) => id !== car._id);
-      } else {
-        next = [...list.slice(-2), car._id];
-      }
-      localStorage.setItem("carola-compare-ids", JSON.stringify(next));
-      setIsCompared(next.includes(car._id));
-      window.dispatchEvent(new CustomEvent("carola-compare-change"));
-    } catch {
-      // ignore
-    }
-  };
 
   const rentalDays = useMemo(() => {
     if (!dateRange.pickupDate || !dateRange.returnDate) return 1;
@@ -237,7 +195,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={toggleLocalSaved}
+            onClick={() => toggleSave(car._id)}
             aria-pressed={isSaved}
             className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
               isSaved
@@ -254,7 +212,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
 
           <button
             type="button"
-            onClick={toggleLocalCompare}
+            onClick={() => toggleCompare(car._id)}
             aria-pressed={isCompared}
             className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
               isCompared
