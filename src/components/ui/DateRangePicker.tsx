@@ -238,7 +238,7 @@ export function DateRangePicker({
 
               <div
                 className="grid grid-cols-7 border-l border-t border-hairline"
-                role="grid"
+                role="group"
                 aria-label={format(monthDate, "MMMM yyyy")}
               >
                 {WEEKDAYS.map((wd) => (
@@ -297,7 +297,7 @@ export function DateRangePicker({
                       type="button"
                       disabled={isDisabled}
                       onClick={() => handleDaySelect(day)}
-                      aria-label={format(day, "PPPP")}
+                      aria-label={format(day, "d MMMM yyyy, EEEE")}
                       aria-pressed={isStart || isEnd}
                       className={`border-b border-r border-hairline py-2.5 text-center font-mono text-xs tabular-nums transition-colors ${cellClasses}`}
                     >

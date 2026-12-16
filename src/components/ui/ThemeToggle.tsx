@@ -17,7 +17,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={
+      title={
         isDark
           ? "Switch to Porcelain Day light mode"
           : "Switch to Nocturne dark mode"
@@ -46,6 +46,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
       <span className={!isDark ? "text-ink font-medium" : "text-muted"}>
         Day
       </span>
+      <span className="sr-only"> theme switch</span>
     </button>
   );
 }

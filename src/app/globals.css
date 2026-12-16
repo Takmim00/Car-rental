@@ -20,6 +20,7 @@
   --status-success: #3fa36c;
   --status-warning: #d49a45;
   --status-danger: #e05252;
+  --status-danger-solid: #b92d2d;
   --scrim-heavy: rgba(13, 14, 16, 0.86);
 }
 
@@ -40,6 +41,7 @@
   --status-success: #237648;
   --status-warning: #9a6514;
   --status-danger: #b92d2d;
+  --status-danger-solid: #b92d2d;
   --scrim-heavy: rgba(17, 19, 22, 0.72);
 }
 

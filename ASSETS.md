@@ -18,6 +18,12 @@ All bespoke visual, typographic, and icon assets used in the Carola redesign are
 | Performance SUV Monolith | `public/images/studio/suv-monolith-hero.jpg` | Unbranded charcoal-slate shooting brake / SUV in nocturnal studio | Generated for Carola via Nano Banana (`image-generator`), unbranded original design |
 | GT Cockpit Detail | `public/images/studio/gt-cockpit-detail.jpg` | Unbranded luxury GT stitched leather and brushed aluminum cockpit | Generated for Carola via Nano Banana (`image-generator`), unbranded original design |
 
+## 3D Models
+
+| Asset | Path | Source / Attribution | Licence | Compression |
+| --- | --- | --- | --- | --- |
+| Concept Grand Tourer | `public/models/car-concept.glb` | Khronos Group `glTF-Sample-Assets` (`Models/CarConcept`); converted by Eric Chadwick / Darmstadt Graphics Group GmbH from CC0 base by Unity Fan (brand/logo nodes hidden at runtime) | Creative Commons Attribution 4.0 (`CC-BY 4.0`) | Meshopt (`gltfpack -cc`, 11.78 MB → 4.54 MB) |
+
 ## Typography (`next/font/google`)
 
 | Typeface | Role | Source | Licence |
