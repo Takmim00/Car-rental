@@ -1,24 +1,39 @@
 "use client";
 
 import axios from "axios";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import Swal from "sweetalert2";
 import PrivateRoute from "@/components/PrivateRoute";
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  Modal,
+  SelectField,
+  carolaToast,
+  type TableColumn,
+} from "@/components/ui";
+import { formatCurrency, normalizeCarImage, parsePrice } from "@/lib/format";
 import { useAuth } from "@/providers/AuthProvider";
 import type { Car } from "@/types";
 
 function MyCarContent() {
   const { user } = useAuth();
-  const [cars, setCars] = useState<Car[]>([]);
-  const [sortBy, setSortBy] = useState<string>("");
-  const [order, setOrder] = useState<string>("asc");
   const router = useRouter();
+  const [cars, setCars] = useState<Car[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sortValue, setSortValue] = useState("dateAdded-desc");
+  const [deleteTarget, setDeleteTarget] = useState<Car | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchCars = useCallback(async () => {
     if (!user?.email) return;
+    setLoading(true);
     try {
+      const [sortBy, order] = sortValue.split("-");
       const params = new URLSearchParams({ email: user.email });
       if (sortBy) params.set("sortBy", sortBy);
       if (order) params.set("order", order);
@@ -30,181 +45,201 @@ function MyCarContent() {
       setCars(data);
     } catch (error) {
       console.error("Error fetching user cars:", error);
+    } finally {
+      setLoading(false);
     }
-  }, [user?.email, sortBy, order]);
+  }, [sortValue, user?.email]);
 
   useEffect(() => {
-    fetchCars();
+    void fetchCars();
   }, [fetchCars]);
 
-  const handleDelete = (_id: string) => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          const { data } = await axios.delete<{ deletedCount: number }>(
-            `/api/cars/${_id}`,
-            { withCredentials: true }
-          );
-          if (data.deletedCount > 0) {
-            Swal.fire({
-              title: "Deleted!",
-              text: "Your car has been deleted successfully.",
-              icon: "success",
-            });
-            setCars((prev) => prev.filter((car) => car._id !== _id));
-          }
-        } catch (error) {
-          console.error("Error deleting car:", error);
-          Swal.fire({
-            title: "Error!",
-            text: "Failed to delete car.",
-            icon: "error",
-          });
-        }
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const { data } = await axios.delete<{ deletedCount: number }>(
+        `/api/cars/${deleteTarget._id}`,
+        { withCredentials: true }
+      );
+      if (data.deletedCount > 0) {
+        setCars((prev) => prev.filter((c) => c._id !== deleteTarget._id));
+        carolaToast.success("Vehicle removed from listing");
+        setDeleteTarget(null);
       }
-    });
+    } catch {
+      carolaToast.error("Failed to delete vehicle.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
-  const handleUpdate = (id: string) => {
-    router.push(`/updateCar/${id}`);
-  };
-
-  return (
-    <div className="p-6 w-11/12 mx-auto">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <h1 className="text-2xl font-bold mb-2 md:mb-6 text-red-800">
-          Manage Your Cars
-        </h1>
-        <div className="mb-4 flex gap-4 items-center">
-          {/* Date Sorting */}
+  const columns: TableColumn<Car>[] = [
+    {
+      key: "model",
+      header: "Vehicle",
+      sortable: true,
+      sortValue: (c) => c.carModel,
+      render: (c) => (
+        <div className="flex items-center gap-3">
+          <img
+            src={normalizeCarImage(c.images?.[0])}
+            alt={c.carModel}
+            className="h-12 w-20 shrink-0 border border-hairline object-cover"
+          />
           <div>
-            <select
-              className="border p-2 rounded"
-              defaultValue=""
-              onChange={(e) => {
-                const [field, orderValue] = e.target.value.split("-");
-                setSortBy(field);
-                setOrder(orderValue);
-              }}
-            >
-              <option value="" disabled>
-                Sort by Date
-              </option>
-              <option value="dateAdded-desc">Newest Date</option>
-              <option value="dateAdded-asc">Oldest Date</option>
-            </select>
-          </div>
-
-          {/* Price Sorting */}
-          <div>
-            <select
-              className="border p-2 rounded"
-              defaultValue=""
-              onChange={(e) => {
-                const [field, orderValue] = e.target.value.split("-");
-                setSortBy(field);
-                setOrder(orderValue);
-              }}
-            >
-              <option value="" disabled>
-                Sort by Price
-              </option>
-              <option value="dailyRentalPrice-asc">Lowest Price</option>
-              <option value="dailyRentalPrice-desc">Highest Price</option>
-            </select>
+            <div className="font-medium text-ink">{c.carModel}</div>
+            <div className="font-mono text-[10px] text-muted">
+              {c.location}
+            </div>
           </div>
         </div>
-      </div>
+      ),
+    },
+    {
+      key: "rate",
+      header: "Daily Rate",
+      align: "right",
+      sortable: true,
+      sortValue: (c) => parsePrice(c.dailyRentalPrice),
+      render: (c) => (
+        <span className="font-mono font-medium tabular-nums text-ink">
+          {formatCurrency(parsePrice(c.dailyRentalPrice))}/day
+        </span>
+      ),
+    },
+    {
+      key: "availability",
+      header: "Status",
+      render: (c) => {
+        const isAvailable =
+          String(c.availability || "").toLowerCase() !== "unavailable";
+        return (
+          <Badge variant={isAvailable ? "available" : "unavailable"} dot>
+            {isAvailable ? "Available" : "Unavailable"}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: "dateAdded",
+      header: "Added",
+      render: (c) => (
+        <span className="font-mono text-xs text-silver">
+          {new Date(c.dateAdded).toLocaleDateString()}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      render: (c) => (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Pencil className="h-3.5 w-3.5" />}
+            onClick={() => router.push(`/updateCar/${c._id}`)}
+          >
+            Update
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+            onClick={() => setDeleteTarget(c)}
+          >
+            Delete
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
-      <div className="overflow-x-auto rounded-lg shadow-md">
-        <table className="min-w-full border border-red-200 rounded-lg overflow-hidden">
-          <thead className="bg-red-500 text-white">
-            <tr>
-              <th className="px-4 py-3 border border-gray-300">Car Image</th>
-              <th className="px-4 py-3 border border-gray-300">Car Model</th>
-              <th className="px-4 py-3 border border-gray-300">
-                Daily Rental Price
-              </th>
-              <th className="px-4 py-2 border border-gray-300">Availability</th>
-              <th className="px-4 py-2 border border-gray-300">Date Added</th>
-              <th className="px-4 py-2 border border-gray-300">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cars.map((car, index) => (
-              <tr
-                key={car._id}
-                className={`hover:bg-red-50 ${
-                  index % 2 === 0 ? "bg-red-100" : "bg-white"
-                }`}
-              >
-                <td className="px-4 py-3 text-center border-r border-red-200">
-                  <img
-                    src={car.images?.[0]}
-                    alt={car.carModel}
-                    className="w-24 h-16 object-cover mx-auto rounded-md border border-red-300 shadow-sm"
-                  />
-                </td>
-                <td className="px-4 py-2 text-center">{car.carModel}</td>
-                <td className="px-4 py-2 text-center">
-                  ${car.dailyRentalPrice}/Day
-                </td>
-                <td className="px-4 py-2 text-center">
-                  <span
-                    className={
-                      car.bookingCount > 0
-                        ? "text-red-600 font-bold"
-                        : "text-green-600 font-bold"
-                    }
-                  >
-                    {car.bookingCount > 0 ? "Unavailable" : "Available"}
-                  </span>
-                </td>
-                <td className="px-4 py-2 text-center">
-                  {new Date(car.dateAdded).toLocaleDateString()}
-                </td>
-                <td className="px-4 py-2 text-center">
-                  <div className="flex justify-center items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleUpdate(car._id)}
-                      className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-300"
-                    >
-                      Update
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(car._id)}
-                      className="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-600 transition duration-300"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {cars.length === 0 && (
-          <p className="text-center text-red-700 font-semibold text-xl mt-6 p-8 bg-red-50 rounded-lg">
-            It seems you haven&apos;t added any cars yet!{" "}
+  return (
+    <div className="mx-auto max-w-[1440px] border-x border-hairline">
+      <section className="border-b border-hairline px-4 py-10 sm:px-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
+          Fleet Console
+        </p>
+        <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h1 className="font-display text-5xl text-ink">Manage Vehicles</h1>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <SelectField
+              label="Sort"
+              value={sortValue}
+              onChange={(e) => setSortValue(e.target.value)}
+              options={[
+                { label: "Newest First", value: "dateAdded-desc" },
+                { label: "Oldest First", value: "dateAdded-asc" },
+                { label: "Lowest Price", value: "dailyRentalPrice-asc" },
+                { label: "Highest Price", value: "dailyRentalPrice-desc" },
+              ]}
+            />
             <Link
               href="/addCar"
-              className="text-red-600 underline hover:text-red-800"
+              className="inline-flex h-11 items-center gap-2 bg-ember px-5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-white hover:bg-ember-hover"
             >
-              Add Your First Car
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add Vehicle</span>
             </Link>
-          </p>
-        )}
-      </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-8 sm:px-8">
+        <DataTable
+          caption="Listed Vehicles"
+          columns={columns}
+          data={cars}
+          rowKey={(c) => c._id}
+          loading={loading}
+          emptyState={
+            <EmptyState
+              eyebrow="Empty Bay"
+              title="No Vehicles Listed Yet"
+              description="Add your first vehicle with photos, daily USD rate, and pickup hub."
+              action={
+                <Link
+                  href="/addCar"
+                  className="inline-flex bg-ember px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-white"
+                >
+                  Add Your First Car →
+                </Link>
+              }
+            />
+          }
+        />
+      </section>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Vehicle"
+        description={`Remove ${deleteTarget?.carModel || "this vehicle"} permanently?`}
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={deleting}
+              onClick={handleConfirmDelete}
+            >
+              Delete Vehicle
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-silver">
+          This action cannot be undone and removes the vehicle from active fleet
+          search.
+        </p>
+      </Modal>
     </div>
   );
 }

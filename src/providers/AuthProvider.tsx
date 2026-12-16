@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -32,6 +33,7 @@ export interface AuthContextType {
   loading: boolean;
   handleGoogleLogin: () => Promise<UserCredential>;
   updateUserProfile: (name: string, photo: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
 }
 
 export const authContext = createContext<AuthContextType | null>(null);
@@ -107,6 +109,10 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const resetPassword = (email: string) => {
+    return sendPasswordResetEmail(auth, email);
+  };
+
   const authInfo: AuthContextType = {
     user,
     setUser,
@@ -116,6 +122,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     loading,
     handleGoogleLogin,
     updateUserProfile,
+    resetPassword,
   };
 
   return (

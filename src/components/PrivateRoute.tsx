@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui";
 import { useAuth } from "@/providers/AuthProvider";
 
 interface PrivateRouteProps {
@@ -21,8 +22,11 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
 
   if (loading || !user) {
     return (
-      <div className="flex justify-center items-center h-40">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-red-500"></div>
+      <div className="mx-auto max-w-[1440px] border-x border-hairline px-4 py-16 sm:px-8">
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-48 w-full" />
+        </div>
       </div>
     );
   }
