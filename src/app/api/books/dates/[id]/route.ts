@@ -16,26 +16,21 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const { startDate, endDate, totalDays, totalPrice } =
-      (await request.json()) as {
-        startDate?: string;
-        endDate?: string;
-        totalDays?: number;
-        totalPrice?: number;
-      };
+    const { startDate, endDate } = (await request.json()) as {
+      startDate?: string;
+      endDate?: string;
+    };
 
     const bookingCollections = await getBookingsCollection();
-    const updateFields: Record<string, unknown> = {
-      startDate,
-      endDate,
-      status: "Confirmed",
-    };
-    if (typeof totalDays === "number") updateFields.totalDays = totalDays;
-    if (typeof totalPrice === "number") updateFields.totalPrice = totalPrice;
-
     const result = await bookingCollections.updateOne(
       { _id: new ObjectId(id) },
-      { $set: updateFields }
+      {
+        $set: {
+          startDate,
+          endDate,
+          status: "Confirmed",
+        },
+      }
     );
 
     return NextResponse.json(result);

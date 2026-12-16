@@ -1,21 +1,17 @@
-import BrandMarquee from "@/components/home/BrandMarquee";
-import CallToAction from "@/components/home/CallToAction";
-import CategoryShowcase from "@/components/home/CategoryShowcase";
-import Experience from "@/components/home/Experience";
-import FeaturedFleet from "@/components/home/FeaturedFleet";
-import Hero from "@/components/home/Hero";
-import Testimonials from "@/components/home/Testimonials";
+import Banner from "@/components/Banner";
+import FeaturesSection from "@/components/FeaturesSection";
+import RecentListing from "@/components/RecentListing";
+import SpecialOffer from "@/components/SpecialOffer";
+import WhyChooseUs from "@/components/WhyChooseUs";
 
 export default function HomePage() {
   return (
-    <>
-      <Hero />
-      <BrandMarquee />
-      <CategoryShowcase />
-      <FeaturedFleet />
-      <Experience />
-      <Testimonials />
-      <CallToAction />
-    </>
+    <div>
+      <Banner />
+      <WhyChooseUs />
+      <RecentListing />
+      <FeaturesSection />
+      <SpecialOffer />
+    </div>
   );
 }

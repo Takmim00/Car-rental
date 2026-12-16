@@ -1,46 +1,54 @@
 "use client";
 
 import axios from "axios";
-import { ImagePlus, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
 import { useDropzone } from "react-dropzone";
-import toast from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import PrivateRoute from "@/components/PrivateRoute";
-import PageHeader from "@/components/ui/PageHeader";
-import { uploadImages } from "@/lib/cloudinary";
-import { CAR_FEATURES, CAR_TYPES, cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
+
+const CLOUDINARY_CLOUD_NAME =
+  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dlogratts";
+const CLOUDINARY_UPLOAD_PRESET =
+  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "Car_rental";
 
 function AddCarContent() {
   const router = useRouter();
   const { user } = useAuth();
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([
-    "GPS",
-    "AC",
-  ]);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    setUploadedImages((prev) => [...prev, ...acceptedFiles]);
+    setUploadedImages((prevImages) => [...prevImages, ...acceptedFiles]);
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: { "image/*": [] },
-  });
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
   const handleRemoveImage = (index: number) => {
-    setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+    setUploadedImages((prevImages) => prevImages.filter((_, i) => i !== index));
   };
 
-  const toggleFeature = (feature: string) => {
-    setSelectedFeatures((prev) =>
-      prev.includes(feature)
-        ? prev.filter((f) => f !== feature)
-        : [...prev, feature]
+  const uploadImage = async (file: File): Promise<string | null> => {
+    if (!file) return null;
+    const imgData = new FormData();
+    imgData.append("file", file);
+    imgData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    imgData.append("cloud_name", CLOUDINARY_CLOUD_NAME);
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+      {
+        method: "POST",
+        body: imgData,
+      }
     );
+
+    const uploadedImageData = (await res.json()) as {
+      secure_url?: string;
+      url?: string;
+    };
+    return uploadedImageData.secure_url || uploadedImageData.url || null;
   };
 
   const handleAddCar = async (e: FormEvent<HTMLFormElement>) => {
@@ -51,32 +59,26 @@ function AddCarContent() {
       const form = e.currentTarget;
       const formData = new FormData(form);
       const carModel = String(formData.get("carModel") || "");
-      const carType = String(formData.get("carType") || "Luxury");
       const dailyRentalPrice = Number(formData.get("dailyRentalPrice") || 0);
       const availability = String(formData.get("availability") || "Available");
       const vehicleRegNumber = String(formData.get("vehicleRegNumber") || "");
-      const location = String(formData.get("location") || "");
-      const seats = Number(formData.get("seats") || 4);
-      const transmission = String(formData.get("transmission") || "Automatic");
-      const fuelType = String(formData.get("fuelType") || "Petrol");
+      const features = String(formData.get("features") || "GPS");
       const description = String(formData.get("description") || "");
+      const location = String(formData.get("location") || "");
 
-      const uploadedUrls =
-        uploadedImages.length > 0 ? await uploadImages(uploadedImages) : [];
+      const uploadedUrls = (
+        await Promise.all(uploadedImages.map((file) => uploadImage(file)))
+      ).filter((url): url is string => Boolean(url));
 
       const addCar = {
         carModel,
-        carType,
         dailyRentalPrice,
         availability,
         vehicleRegNumber,
-        features: selectedFeatures.join(", "),
+        features,
         description,
         images: uploadedUrls,
         location,
-        seats,
-        transmission,
-        fuelType,
         bookingCount: 0,
         name: user?.displayName ?? null,
         email: user?.email ?? null,
@@ -87,11 +89,11 @@ function AddCarContent() {
       await axios.post("/api/add-car", addCar);
       form.reset();
       setUploadedImages([]);
-      toast.success("Vehicle added to your garage!");
+      toast.success("Data Added Successfully!!!");
       router.push("/myCar");
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to add vehicle";
+        err instanceof Error ? err.message : "Failed to add car";
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -99,246 +101,169 @@ function AddCarContent() {
   };
 
   return (
-    <div className="pb-28">
-      <PageHeader
-        eyebrow="Owner studio"
-        title={
-          <>
-            List your <span className="text-gold-gradient">vehicle.</span>
-          </>
-        }
-        description="Add your luxury car to the Carola collection with full specifications, high-resolution imagery and daily pricing."
-      />
+    <div className="max-w-5xl mx-auto p-8 bg-red-50 rounded-xl shadow-2xl my-8">
+      <h2 className="text-3xl font-bold text-center text-red-800 mb-8">
+        Add a New Car
+      </h2>
 
-      <section className="container-lux">
-        <form
-          onSubmit={handleAddCar}
-          className="card-lux mx-auto max-w-4xl space-y-8 p-7 sm:p-10"
-        >
-          {/* Basic Info */}
+      <form onSubmit={handleAddCar} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Car Model */}
           <div>
-            <h2 className="font-display text-2xl">Vehicle identity</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="label-lux">Car model</label>
-                <input
-                  type="text"
-                  name="carModel"
-                  placeholder="e.g. Porsche 911 Carrera S"
-                  className="input-lux"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="label-lux">Body style</label>
-                <select name="carType" defaultValue="Luxury" className="input-lux">
-                  {CAR_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="label-lux">Daily rental price ($)</label>
-                <input
-                  type="number"
-                  name="dailyRentalPrice"
-                  placeholder="250"
-                  min={1}
-                  className="input-lux"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="label-lux">Availability</label>
-                <select
-                  name="availability"
-                  defaultValue="Available"
-                  className="input-lux"
-                >
-                  <option value="Available">Available</option>
-                  <option value="Unavailable">Unavailable</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="label-lux">City / Location</label>
-                <input
-                  type="text"
-                  name="location"
-                  placeholder="e.g. Gulshan, Dhaka"
-                  className="input-lux"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="label-lux">Registration number</label>
-                <input
-                  type="text"
-                  name="vehicleRegNumber"
-                  placeholder="e.g. DHA-METRO-9110"
-                  className="input-lux"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="divider-gold" />
-
-          {/* Specs */}
-          <div>
-            <h2 className="font-display text-2xl">Specifications</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-3">
-              <div>
-                <label className="label-lux">Seats</label>
-                <input
-                  type="number"
-                  name="seats"
-                  defaultValue={4}
-                  min={1}
-                  max={12}
-                  className="input-lux"
-                />
-              </div>
-
-              <div>
-                <label className="label-lux">Transmission</label>
-                <select
-                  name="transmission"
-                  defaultValue="Automatic"
-                  className="input-lux"
-                >
-                  <option value="Automatic">Automatic</option>
-                  <option value="Dual-Clutch">Dual-Clutch</option>
-                  <option value="Manual">Manual</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="label-lux">Fuel type</label>
-                <select
-                  name="fuelType"
-                  defaultValue="Petrol"
-                  className="input-lux"
-                >
-                  <option value="Petrol">Petrol</option>
-                  <option value="Hybrid">Hybrid</option>
-                  <option value="Electric">Electric</option>
-                  <option value="Diesel">Diesel</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="divider-gold" />
-
-          {/* Features Multi-Select */}
-          <div>
-            <h2 className="font-display text-2xl">Signature features</h2>
-            <p className="mt-1 text-xs text-mist">
-              Select all amenities included with this vehicle.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              {CAR_FEATURES.map((feature) => {
-                const active = selectedFeatures.includes(feature);
-                return (
-                  <button
-                    key={feature}
-                    type="button"
-                    onClick={() => toggleFeature(feature)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs transition-all",
-                      active
-                        ? "border border-gold-500 bg-gold-500/20 font-medium text-gold-200"
-                        : "border border-white/10 bg-white/[0.02] text-mist hover:border-gold-500/40 hover:text-ivory"
-                    )}
-                  >
-                    <Sparkles size={12} />
-                    {feature}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="label-lux">Editorial description</label>
-            <textarea
-              name="description"
-              rows={4}
-              placeholder="Describe the driving feel, interior trim, and concierge highlights…"
-              className="input-lux"
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Car Model
+            </label>
+            <input
+              type="text"
+              name="carModel"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+              placeholder="Enter Car Model"
               required
             />
           </div>
 
-          {/* Image Upload */}
+          {/* Daily Rental Price */}
           <div>
-            <label className="label-lux">Vehicle gallery</label>
-            <div
-              {...getRootProps()}
-              className={cn(
-                "flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-10 text-center transition-all",
-                isDragActive
-                  ? "border-gold-400 bg-gold-500/10"
-                  : "border-gold-500/30 bg-white/[0.02] hover:border-gold-500/60"
-              )}
-            >
-              <input {...getInputProps()} />
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-500/30 bg-gold-500/10 text-gold-300">
-                <ImagePlus size={22} />
-              </span>
-              <p className="mt-4 text-sm text-ivory">
-                {isDragActive
-                  ? "Drop your photos here…"
-                  : "Drag & drop high-res photos, or click to browse"}
-              </p>
-              <p className="mt-1 text-xs text-mist">
-                Supports JPG, PNG, WebP · Uploaded securely to Cloudinary
-              </p>
-            </div>
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Daily Rental Price
+            </label>
+            <input
+              type="number"
+              name="dailyRentalPrice"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+              placeholder="Enter Daily Rental Price"
+              required
+            />
+          </div>
 
+          {/* Availability */}
+          <div>
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Availability
+            </label>
+            <select
+              name="availability"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+            >
+              <option value="Available">Available</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
+
+          {/* Vehicle Registration Number */}
+          <div>
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Vehicle Registration Number
+            </label>
+            <input
+              type="text"
+              name="vehicleRegNumber"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+              placeholder="Enter Registration Number"
+            />
+          </div>
+
+          {/* Features */}
+          <div>
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Features
+            </label>
+            <select
+              name="features"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+            >
+              <option value="GPS">GPS</option>
+              <option value="AC">AC</option>
+            </select>
+          </div>
+
+          {/* Location */}
+          <div>
+            <label className="block text-sm font-medium text-red-800 mb-1">
+              Location
+            </label>
+            <input
+              type="text"
+              name="location"
+              className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+              placeholder="Enter Location"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          {/* Description */}
+          <label className="block text-sm font-medium text-red-800 mb-1">
+            Description
+          </label>
+          <textarea
+            name="description"
+            rows={4}
+            className="mt-1 p-3 w-full border border-red-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 transition duration-200 ease-in-out"
+            placeholder="Enter Description"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-red-800 mb-1">
+            Images
+          </label>
+          <div
+            {...getRootProps()}
+            className="border-2 border-dashed border-red-300 rounded-lg p-6 bg-red-100 flex flex-col items-center justify-center cursor-pointer hover:border-red-500 transition duration-200 ease-in-out"
+          >
+            <input {...getInputProps()} />
+            <div className="text-center">
+              {isDragActive ? (
+                <p className="text-red-700 font-semibold">
+                  Drop the files here...
+                </p>
+              ) : (
+                <p className="text-red-600">
+                  Drag &apos;n&apos; drop some files here, or click to select
+                  files
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4">
             {uploadedImages.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-4">
                 {uploadedImages.map((file, index) => (
                   <div
-                    key={`${file.name}-${index}`}
-                    className="relative h-28 w-36 overflow-hidden rounded-2xl border border-white/15"
+                    key={index}
+                    className="relative w-32 h-32 border border-red-300 rounded-lg overflow-hidden shadow-md"
                   >
                     <img
                       src={URL.createObjectURL(file)}
                       alt="Preview"
-                      className="h-full w-full object-cover"
+                      className="w-full h-full object-cover"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(index)}
-                      aria-label="Remove image"
-                      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 text-ivory hover:bg-red-500"
+                      className="absolute top-1 right-1 bg-red-500 text-white px-2 py-1 rounded-full text-sm"
                     >
-                      <X size={13} />
+                      ×
                     </button>
                   </div>
                 ))}
               </div>
             )}
           </div>
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-gold w-full !py-4"
-          >
-            {submitting ? "Publishing vehicle…" : "Publish to Carola fleet"}
-          </button>
-        </form>
-      </section>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full p-4 bg-red-700 text-white font-bold text-lg rounded-md hover:bg-red-800 disabled:opacity-60 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
+        >
+          {submitting ? "Adding Car..." : "Add Car"}
+        </button>
+      </form>
     </div>
   );
 }

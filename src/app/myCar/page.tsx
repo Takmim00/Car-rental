@@ -1,44 +1,24 @@
 "use client";
 
 import axios from "axios";
-import {
-  ArrowUpDown,
-  CarFront,
-  CheckCircle2,
-  DollarSign,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Trash2,
-  TrendingUp,
-} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import Swal from "sweetalert2";
 import PrivateRoute from "@/components/PrivateRoute";
-import PageHeader from "@/components/ui/PageHeader";
-import Spinner from "@/components/ui/Spinner";
-import { luxSwal } from "@/lib/swal";
-import {
-  cn,
-  formatDate,
-  formatPrice,
-  isCarAvailable,
-  normalizeImageUrl,
-} from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { Car } from "@/types";
 
 function MyCarContent() {
   const { user } = useAuth();
   const [cars, setCars] = useState<Car[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [sortOption, setSortOption] = useState<string>("dateAdded-desc");
+  const [sortBy, setSortBy] = useState<string>("");
+  const [order, setOrder] = useState<string>("asc");
+  const router = useRouter();
 
   const fetchCars = useCallback(async () => {
     if (!user?.email) return;
-    setLoading(true);
     try {
-      const [sortBy, order] = sortOption.split("-");
       const params = new URLSearchParams({ email: user.email });
       if (sortBy) params.set("sortBy", sortBy);
       if (order) params.set("order", order);
@@ -50,256 +30,181 @@ function MyCarContent() {
       setCars(data);
     } catch (error) {
       console.error("Error fetching user cars:", error);
-    } finally {
-      setLoading(false);
     }
-  }, [user?.email, sortOption]);
+  }, [user?.email, sortBy, order]);
 
   useEffect(() => {
     fetchCars();
   }, [fetchCars]);
 
-  const handleDelete = (_id: string, model: string) => {
-    luxSwal
-      .fire({
-        title: `Remove ${model}?`,
-        text: "This vehicle will be permanently deleted from your garage.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes, remove it",
-        cancelButtonText: "Keep vehicle",
-      })
-      .then(async (result) => {
-        if (!result.isConfirmed) return;
+  const handleDelete = (_id: string) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
         try {
           const { data } = await axios.delete<{ deletedCount: number }>(
             `/api/cars/${_id}`,
             { withCredentials: true }
           );
           if (data.deletedCount > 0) {
-            luxSwal.fire({
-              title: "Removed",
-              text: "Vehicle has been removed from your garage.",
+            Swal.fire({
+              title: "Deleted!",
+              text: "Your car has been deleted successfully.",
               icon: "success",
             });
-            setCars((prev) => prev.filter((c) => c._id !== _id));
+            setCars((prev) => prev.filter((car) => car._id !== _id));
           }
         } catch (error) {
           console.error("Error deleting car:", error);
-          luxSwal.fire({
-            title: "Error",
-            text: "Failed to remove vehicle.",
+          Swal.fire({
+            title: "Error!",
+            text: "Failed to delete car.",
             icon: "error",
           });
         }
-      });
+      }
+    });
   };
 
-  const availableCount = cars.filter((c) => isCarAvailable(c)).length;
-  const totalBookings = cars.reduce(
-    (sum, c) => sum + (Number(c.bookingCount) || 0),
-    0
-  );
-  const avgPrice =
-    cars.length > 0
-      ? Math.round(
-          cars.reduce((sum, c) => sum + (Number(c.dailyRentalPrice) || 0), 0) /
-            cars.length
-        )
-      : 0;
+  const handleUpdate = (id: string) => {
+    router.push(`/updateCar/${id}`);
+  };
 
   return (
-    <div className="pb-28">
-      <PageHeader
-        eyebrow="Owner garage"
-        title={
-          <>
-            Manage your <span className="text-gold-gradient">fleet.</span>
-          </>
-        }
-        description="Monitor live availability, refine pricing and manage every vehicle you have listed on Carola."
-        actions={
-          <Link href="/addCar" className="btn-gold">
-            <Plus size={16} /> List a car
-          </Link>
-        }
-      />
-
-      <section className="container-lux">
-        {/* 4 KPI Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card-lux p-6">
-            <div className="flex items-center justify-between text-mist">
-              <span className="text-[11px] uppercase tracking-[0.22em]">
-                Total vehicles
-              </span>
-              <CarFront size={17} className="text-gold-400" />
-            </div>
-            <p className="mt-4 font-display text-4xl text-ivory">
-              {cars.length}
-            </p>
-          </div>
-
-          <div className="card-lux p-6">
-            <div className="flex items-center justify-between text-mist">
-              <span className="text-[11px] uppercase tracking-[0.22em]">
-                Available now
-              </span>
-              <CheckCircle2 size={17} className="text-emerald-400" />
-            </div>
-            <p className="mt-4 font-display text-4xl text-ivory">
-              {availableCount}
-            </p>
-          </div>
-
-          <div className="card-lux p-6">
-            <div className="flex items-center justify-between text-mist">
-              <span className="text-[11px] uppercase tracking-[0.22em]">
-                Total bookings
-              </span>
-              <TrendingUp size={17} className="text-gold-400" />
-            </div>
-            <p className="mt-4 font-display text-4xl text-ivory">
-              {totalBookings}
-            </p>
-          </div>
-
-          <div className="card-lux p-6">
-            <div className="flex items-center justify-between text-mist">
-              <span className="text-[11px] uppercase tracking-[0.22em]">
-                Avg. daily rate
-              </span>
-              <DollarSign size={17} className="text-gold-400" />
-            </div>
-            <p className="mt-4 font-display text-4xl text-gold-300">
-              {formatPrice(avgPrice)}
-            </p>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="mt-10 flex items-center justify-between">
-          <p className="text-xs uppercase tracking-[0.22em] text-mist">
-            {cars.length} {cars.length === 1 ? "listing" : "listings"}
-          </p>
-          <div className="relative flex items-center">
-            <ArrowUpDown
-              size={14}
-              className="pointer-events-none absolute left-3.5 text-gold-400"
-            />
+    <div className="p-6 w-11/12 mx-auto">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <h1 className="text-2xl font-bold mb-2 md:mb-6 text-red-800">
+          Manage Your Cars
+        </h1>
+        <div className="mb-4 flex gap-4 items-center">
+          {/* Date Sorting */}
+          <div>
             <select
-              value={sortOption}
-              onChange={(e) => setSortOption(e.target.value)}
-              aria-label="Sort your vehicles"
-              className="rounded-full border border-white/10 bg-white/[0.03] py-2.5 pl-9 pr-8 text-xs text-ivory outline-none focus:border-gold-500/60"
+              className="border p-2 rounded"
+              defaultValue=""
+              onChange={(e) => {
+                const [field, orderValue] = e.target.value.split("-");
+                setSortBy(field);
+                setOrder(orderValue);
+              }}
             >
-              <option value="dateAdded-desc">Newest added</option>
-              <option value="dateAdded-asc">Oldest added</option>
-              <option value="dailyRentalPrice-asc">Price: Low to high</option>
-              <option value="dailyRentalPrice-desc">Price: High to low</option>
+              <option value="" disabled>
+                Sort by Date
+              </option>
+              <option value="dateAdded-desc">Newest Date</option>
+              <option value="dateAdded-asc">Oldest Date</option>
+            </select>
+          </div>
+
+          {/* Price Sorting */}
+          <div>
+            <select
+              className="border p-2 rounded"
+              defaultValue=""
+              onChange={(e) => {
+                const [field, orderValue] = e.target.value.split("-");
+                setSortBy(field);
+                setOrder(orderValue);
+              }}
+            >
+              <option value="" disabled>
+                Sort by Price
+              </option>
+              <option value="dailyRentalPrice-asc">Lowest Price</option>
+              <option value="dailyRentalPrice-desc">Highest Price</option>
             </select>
           </div>
         </div>
+      </div>
 
-        {/* Fleet List */}
-        {loading ? (
-          <Spinner />
-        ) : cars.length === 0 ? (
-          <div className="card-lux mt-8 px-8 py-20 text-center">
-            <p className="font-display text-3xl text-ivory">
-              Your garage is empty
-            </p>
-            <p className="mx-auto mt-3 max-w-md text-sm text-mist">
-              Publish your first vehicle and start welcoming verified Carola
-              members.
-            </p>
-            <Link href="/addCar" className="btn-gold mt-8">
-              <Plus size={16} /> Add your first car
-            </Link>
-          </div>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {cars.map((car) => {
-              const available = isCarAvailable(car);
-              return (
-                <div
-                  key={car._id}
-                  className="card-lux flex flex-col gap-5 p-5 transition-colors hover:border-gold-500/30 md:flex-row md:items-center md:justify-between"
-                >
-                  <div className="flex items-center gap-5">
-                    <img
-                      src={normalizeImageUrl(car.images?.[0])}
-                      alt={car.carModel}
-                      className="h-24 w-36 shrink-0 rounded-2xl border border-white/10 object-cover"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="font-display text-2xl text-ivory">
-                          {car.carModel}
-                        </h3>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]",
-                            available
-                              ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                              : "border border-white/15 bg-white/5 text-mist"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              available ? "bg-emerald-400" : "bg-mist"
-                            )}
-                          />
-                          {available ? "Available" : "Reserved"}
-                        </span>
-                        {car.carType && (
-                          <span className="chip">{car.carType}</span>
-                        )}
-                      </div>
-
-                      <p className="mt-2 text-xs text-mist">
-                        {car.location} · Added {formatDate(car.dateAdded)} ·{" "}
-                        {car.bookingCount}{" "}
-                        {car.bookingCount === 1 ? "booking" : "bookings"}
-                      </p>
-
-                      <p className="mt-2 font-display text-2xl text-gold-300">
-                        {formatPrice(car.dailyRentalPrice)}
-                        <span className="ml-1 font-sans text-xs text-mist">
-                          / day
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2.5 md:shrink-0">
-                    <Link
-                      href={`/carDetails/${car._id}`}
-                      className="btn-ghost border border-white/10 !px-4 !py-2.5 text-xs"
-                    >
-                      <ExternalLink size={14} /> View
-                    </Link>
-                    <Link
-                      href={`/updateCar/${car._id}`}
-                      className="btn-outline !px-4 !py-2.5 text-xs"
-                    >
-                      <Pencil size={14} /> Edit
-                    </Link>
+      <div className="overflow-x-auto rounded-lg shadow-md">
+        <table className="min-w-full border border-red-200 rounded-lg overflow-hidden">
+          <thead className="bg-red-500 text-white">
+            <tr>
+              <th className="px-4 py-3 border border-gray-300">Car Image</th>
+              <th className="px-4 py-3 border border-gray-300">Car Model</th>
+              <th className="px-4 py-3 border border-gray-300">
+                Daily Rental Price
+              </th>
+              <th className="px-4 py-2 border border-gray-300">Availability</th>
+              <th className="px-4 py-2 border border-gray-300">Date Added</th>
+              <th className="px-4 py-2 border border-gray-300">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cars.map((car, index) => (
+              <tr
+                key={car._id}
+                className={`hover:bg-red-50 ${
+                  index % 2 === 0 ? "bg-red-100" : "bg-white"
+                }`}
+              >
+                <td className="px-4 py-3 text-center border-r border-red-200">
+                  <img
+                    src={car.images?.[0]}
+                    alt={car.carModel}
+                    className="w-24 h-16 object-cover mx-auto rounded-md border border-red-300 shadow-sm"
+                  />
+                </td>
+                <td className="px-4 py-2 text-center">{car.carModel}</td>
+                <td className="px-4 py-2 text-center">
+                  ${car.dailyRentalPrice}/Day
+                </td>
+                <td className="px-4 py-2 text-center">
+                  <span
+                    className={
+                      car.bookingCount > 0
+                        ? "text-red-600 font-bold"
+                        : "text-green-600 font-bold"
+                    }
+                  >
+                    {car.bookingCount > 0 ? "Unavailable" : "Available"}
+                  </span>
+                </td>
+                <td className="px-4 py-2 text-center">
+                  {new Date(car.dateAdded).toLocaleDateString()}
+                </td>
+                <td className="px-4 py-2 text-center">
+                  <div className="flex justify-center items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleDelete(car._id, car.carModel)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/10 px-4 py-2.5 text-xs text-red-300 transition-colors hover:bg-red-500/20"
+                      onClick={() => handleUpdate(car._id)}
+                      className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-300"
                     >
-                      <Trash2 size={14} /> Delete
+                      Update
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(car._id)}
+                      className="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-600 transition duration-300"
+                    >
+                      Delete
                     </button>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {cars.length === 0 && (
+          <p className="text-center text-red-700 font-semibold text-xl mt-6 p-8 bg-red-50 rounded-lg">
+            It seems you haven&apos;t added any cars yet!{" "}
+            <Link
+              href="/addCar"
+              className="text-red-600 underline hover:text-red-800"
+            >
+              Add Your First Car
+            </Link>
+          </p>
         )}
-      </section>
+      </div>
     </div>
   );
 }
