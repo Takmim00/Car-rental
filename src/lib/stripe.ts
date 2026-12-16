@@ -1,0 +1,13 @@
+import Stripe from "stripe";
+
+let cachedStripe: Stripe | null = null;
+
+export function getStripeClient(): Stripe | null {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+  if (!secretKey) return null;
+
+  if (!cachedStripe) {
+    cachedStripe = new Stripe(secretKey);
+  }
+  return cachedStripe;
+}
