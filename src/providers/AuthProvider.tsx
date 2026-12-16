@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import {
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -136,7 +137,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const handleGoogleLogin = () => {
-    return signInWithPopup(auth, googleProvider);
+    return signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
   };
 
   const updateUserProfile = async (name: string, photo: string) => {
