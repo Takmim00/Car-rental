@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Carola mark">
+  <rect x="1.5" y="1.5" width="21" height="21" stroke="currentColor" stroke-width="1.25" />
+  <path
+    d="M16.5 8.5C15.3 7.2 13.7 6.5 11.8 6.5C8.3 6.5 5.8 8.9 5.8 12C5.8 15.1 8.3 17.5 11.8 17.5C13.7 17.5 15.3 16.8 16.5 15.5"
+    stroke="currentColor"
+    stroke-width="1.65"
+    stroke-linecap="square"
+  />
+  <circle cx="17.5" cy="12" r="1.75" fill="#C8452D" />
+</svg>
