@@ -1,63 +1,61 @@
-# 🚗 Car Rental Website  
+# Carola — Full-Stack Car Rental Platform (Next.js + TypeScript)
 
-## Overview  
-The **Car Rental Website** is a user-friendly platform designed to simplify vehicle rentals for individuals and businesses. It offers a seamless booking experience with features like advanced search, secure authentication, and real-time vehicle availability. The system includes a responsive design for accessibility across devices and a powerful backend for efficient inventory management.  
+## Overview
+**Carola** is a full-stack car rental platform built with **Next.js (App Router)**, **TypeScript**, **MongoDB**, **Firebase Authentication**, and **Tailwind CSS**. Both the frontend UI and backend REST API routes live together in a single Next.js TypeScript project.
 
-## 🚀 Live Demo  
-🔗 **Client Repo:** [Car Rental Client](https://github.com/Takmim00/Car-rental-client)  
-🔗 **Server Repo:** [Car Rental Server](https://github.com/Takmim00/Car-rental-server)  
+> **Previous Version:** The legacy Vite + React JS client code is preserved on the `legacy-react-vite` branch.
 
-## 🛠 Technologies Used  
-- **Frontend:** HTML, CSS, JavaScript (React.js)  
-- **Backend:** Node.js, Express.js  
-- **Database:** MongoDB  
-- **Authentication:** JWT (JSON Web Tokens)  
-- **Payment:** Stripe (or other secure payment gateway)  
+## Tech Stack
+- **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS + DaisyUI
+- **Backend API:** Next.js Route Handlers (`src/app/api/**`)
+- **Database:** MongoDB (`mongodb` Node.js driver)
+- **Authentication:** Firebase Auth + HTTP-only JWT cookies (`jsonwebtoken`)
+- **Media Uploads:** Cloudinary (`react-dropzone`)
+- **Data Visualization:** Chart.js (`react-chartjs-2`)
 
-## ✨ Features  
-✅ **Advanced Search** – Filter vehicles based on type, price, availability, etc.  
-✅ **User Authentication** – Secure login and registration system.  
-✅ **Real-Time Booking** – Instantly check vehicle availability and book online.  
-✅ **Secure Payment** – Integrated with a reliable payment gateway.  
-✅ **Admin Dashboard** – Manage cars, bookings, and users efficiently.  
-✅ **Responsive Design** – Works seamlessly across mobile, tablet, and desktop devices.  
-✅ **Customer Support** – Built-in chat or query system for quick assistance.  
+## Features
+- Browse, search, sort (by date or daily price), and switch between Grid & List views for available cars
+- User authentication (Email/Password + Google Sign-In) with HTTP-only JWT cookie protection
+- Add new cars with drag-and-drop Cloudinary image uploads
+- Manage listed cars (update car details, delete cars, sort listings)
+- Book cars, view bookings, modify booking date ranges, cancel bookings, and view price analytics charts
+- Responsive design with desktop navbar and mobile bottom navigation bar
 
-## 📦 Dependencies  
-Ensure you have the following dependencies installed:  
+## API Routes
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/jwt` | Issue HTTP-only JWT auth cookie |
+| `GET` | `/api/logout` | Clear JWT auth cookie |
+| `GET` | `/api/cars` | List cars with search & sorting |
+| `GET` | `/api/cars/limit` | Latest 6 cars for homepage |
+| `GET` / `DELETE` | `/api/cars/[id]` | Fetch or delete a car by ID |
+| `GET` | `/api/car/[id]` | Fetch single car details |
+| `POST` | `/api/add-car` | Create a new car listing |
+| `GET` | `/api/myCars` | Fetch cars listed by a specific user |
+| `PUT` | `/api/updateCars/[id]` | Update car details |
+| `POST` | `/api/addBooking` | Book a car and increment `bookingCount` |
+| `GET` | `/api/books/[email]` | Fetch authenticated user's bookings (JWT-protected) |
+| `PATCH` | `/api/books/[id]` | Cancel a booking |
+| `PATCH` | `/api/books/dates/[id]` | Modify booking dates and confirm |
 
-
-```json
-{
-  "express": "^4.17.1",
-  "mongoose": "^6.0.0",
-  "cors": "^2.8.5",
-  "jsonwebtoken": "^9.0.0",
-  "bcryptjs": "^2.4.3",
-  "dotenv": "^16.0.3",
-  "stripe": "^12.0.0",
-  "react": "^18.0.0"
-}
-```
-## 🛠 Installation & Setup  
-Follow these steps to set up the project locally:  
-
-### 1️⃣ Clone the Repository  
-```bash
-git clone https://github.com/your-username/car-rental-website.git
-cd car-rental-website
-```
-
-
-### 2️⃣ Install Dependencies
-Backend
-```bash
-cd backend
-npm install
-```
-Frontend
-```bash
-cd frontend
-npm install
-```
-
+## Setup & Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Takmim00/Car-rental-client.git
+   cd Car-rental-client
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy `.env.example` to `.env.local` and fill in your Firebase, Cloudinary, MongoDB, and JWT credentials.
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
+5. Build for production:
+   ```bash
+   npm run build
+   npm start
+   ```

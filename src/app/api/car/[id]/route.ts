@@ -1,0 +1,31 @@
+import { ObjectId } from "mongodb";
+import { NextRequest, NextResponse } from "next/server";
+import { getCarsCollection } from "@/lib/mongodb";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
+
+export async function GET(_request: NextRequest, context: RouteContext) {
+  try {
+    const { id } = await context.params;
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json({ message: "Invalid car ID" }, { status: 400 });
+    }
+
+    const carCollections = await getCarsCollection();
+    const result = await carCollections.findOne({ _id: new ObjectId(id) });
+
+    if (!result) {
+      return NextResponse.json({ message: "Car not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("Error fetching car:", error);
+    return NextResponse.json(
+      { message: "Failed to fetch car" },
+      { status: 500 }
+    );
+  }
+}
