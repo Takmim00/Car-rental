@@ -5,9 +5,12 @@ import {
   Calendar,
   Car,
   ChevronDown,
+  LayoutDashboard,
   LogOut,
   Menu,
   Plus,
+  Scale,
+  ShieldAlert,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -121,12 +124,38 @@ export default function Navbar() {
                       </div>
                       <div className="py-1">
                         <Link
+                          href="/account"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
+                        >
+                          <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                          <span>Client Dashboard</span>
+                        </Link>
+                        {user.role === "admin" && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setProfileOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-ember-text hover:bg-surface-2"
+                          >
+                            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                            <span>Admin Control Room</span>
+                          </Link>
+                        )}
+                        <Link
                           href="/myBooking"
                           onClick={() => setProfileOpen(false)}
                           className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
                         >
                           <Calendar className="h-4 w-4" aria-hidden="true" />
                           <span>My Bookings</span>
+                        </Link>
+                        <Link
+                          href="/compare"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
+                        >
+                          <Scale className="h-4 w-4" aria-hidden="true" />
+                          <span>Compare Vehicles</span>
                         </Link>
                         <Link
                           href="/myCar"
@@ -241,11 +270,34 @@ export default function Navbar() {
               {user ? (
                 <>
                   <Link
+                    href="/account"
+                    onClick={() => setIndexOpen(false)}
+                    className="block border border-ember/40 bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
+                  >
+                    Client Dashboard ({user.email})
+                  </Link>
+                  {user.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setIndexOpen(false)}
+                      className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ember-text hover:border-border-strong"
+                    >
+                      Admin Control Room
+                    </Link>
+                  )}
+                  <Link
                     href="/myBooking"
                     onClick={() => setIndexOpen(false)}
                     className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
                   >
-                    My Bookings ({user.email})
+                    My Bookings
+                  </Link>
+                  <Link
+                    href="/compare"
+                    onClick={() => setIndexOpen(false)}
+                    className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
+                  >
+                    Compare Vehicles
                   </Link>
                   <Link
                     href="/myCar"

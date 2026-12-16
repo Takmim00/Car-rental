@@ -288,12 +288,20 @@ function MyBookingContent() {
         </p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-5xl text-ink">My Bookings</h1>
-          <Link
-            href="/fleet"
-            className="border border-hairline bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:border-border-strong"
-          >
-            Book Another Vehicle →
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/account"
+              className="border border-ember px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ember-text hover:bg-ember/10"
+            >
+              Client Dashboard &amp; PDFs →
+            </Link>
+            <Link
+              href="/fleet"
+              className="border border-hairline bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:border-border-strong"
+            >
+              Book Another Vehicle →
+            </Link>
+          </div>
         </div>
       </section>
 
