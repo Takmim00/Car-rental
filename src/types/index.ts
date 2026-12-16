@@ -133,3 +133,89 @@ export interface JwtUserPayload {
   email: string;
   role?: UserRole;
 }
+
+export interface CarReview {
+  _id: string;
+  carId: string;
+  bookingId: string;
+  userEmail?: string;
+  reviewerName: string;
+  rating: number;
+  title: string;
+  comment: string;
+  verifiedBooking: boolean;
+  createdAt: string;
+}
+
+export interface UserDocument {
+  _id: string;
+  userEmail: string;
+  userUid?: string;
+  docType: "driving_licence" | "passport" | "other";
+  licenceNumber?: string;
+  expiryDate?: string;
+  publicId: string;
+  format?: string;
+  resourceType?: string;
+  verificationStatus: "pending" | "verified" | "rejected";
+  reviewNote?: string;
+  createdAt: string;
+}
+
+export interface AppNotification {
+  _id: string;
+  userEmail: string;
+  userUid?: string;
+  title: string;
+  message: string;
+  type: "booking" | "payment" | "review" | "system" | "tracking";
+  href?: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface CouponRecord {
+  _id: string;
+  code: string;
+  discountType: "percent" | "fixed";
+  value: number;
+  minDays?: number;
+  chauffeurOnly?: boolean;
+  active: boolean;
+  expiresAt?: string | null;
+  usageLimit?: number | null;
+  usedCount?: number;
+  description?: string;
+  createdAt: string;
+}
+
+export interface PaymentRecord {
+  _id: string;
+  bookingId: string;
+  bookingCode?: string;
+  userEmail: string;
+  method: "stripe" | "cash";
+  amount: number;
+  currency: "USD";
+  status: "unpaid" | "pending" | "paid" | "refunded" | "failed";
+  stripeSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  webhookEventIds?: string[];
+  refundedAt?: string | null;
+  refundReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DriverLocationPoint {
+  _id?: string;
+  bookingId: string;
+  lat: number;
+  lng: number;
+  heading?: number;
+  speedKmh?: number;
+  label?: string;
+  isDemo?: boolean;
+  recordedByEmail?: string;
+  recordedAt: string;
+}
