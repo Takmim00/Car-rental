@@ -103,14 +103,26 @@ const Footer = () => {
             Reserved
           </p>
           <div className="flex space-x-4 mt-4 md:mt-0">
-            <a href="#" className="text-gray-600 hover:text-red-600 text-2xl">
-              <FaFacebook />
+            <a
+              href="#"
+              aria-label="Carola on Facebook"
+              className="text-gray-600 hover:text-red-600 text-2xl"
+            >
+              <FaFacebook aria-hidden="true" />
             </a>
-            <a href="#" className="text-gray-600 hover:text-red-600 text-2xl">
-              <FaTwitter />
+            <a
+              href="#"
+              aria-label="Carola on Twitter"
+              className="text-gray-600 hover:text-red-600 text-2xl"
+            >
+              <FaTwitter aria-hidden="true" />
             </a>
-            <a href="#" className="text-gray-600 hover:text-red-600 text-2xl">
-              <RiInstagramFill />
+            <a
+              href="#"
+              aria-label="Carola on Instagram"
+              className="text-gray-600 hover:text-red-600 text-2xl"
+            >
+              <RiInstagramFill aria-hidden="true" />
             </a>
           </div>
         </div>
