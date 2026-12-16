@@ -1,7 +1,9 @@
 import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAuthToken } from "@/lib/auth";
+import { requireAuth, verifyAuthToken } from "@/lib/auth";
 import { getBookingsCollection } from "@/lib/mongodb";
+import { canCustomerModifyBooking } from "@/lib/pricing";
+import type { Booking, BookingStatusHistoryEntry } from "@/types";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -14,7 +16,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const email = decodeURIComponent(id);
 
     const decoded = await verifyAuthToken();
-    if (!decoded || decoded.email !== email) {
+    if (
+      !decoded ||
+      (decoded.email.toLowerCase() !== email.toLowerCase() &&
+        decoded.role !== "admin")
+    ) {
       return NextResponse.json(
         { message: "unauthorized access" },
         { status: 401 }
@@ -24,6 +30,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const bookingCollections = await getBookingsCollection();
     const result = await bookingCollections
       .find({ userEmail: email })
+      .sort({ _id: -1 })
       .toArray();
 
     return NextResponse.json(result);
@@ -36,8 +43,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 }
 
-// PATCH /api/books/[id] - cancels a booking by ID
+// PATCH /api/books/[id] - cancels a booking by ID (authenticated owner or admin + 24h rule)
 export async function PATCH(_request: NextRequest, context: RouteContext) {
+  const { session, errorResponse } = await requireAuth();
+  if (errorResponse) return errorResponse;
+
   try {
     const { id } = await context.params;
     if (!ObjectId.isValid(id)) {
@@ -48,9 +58,56 @@ export async function PATCH(_request: NextRequest, context: RouteContext) {
     }
 
     const bookingCollections = await getBookingsCollection();
+    const booking = await bookingCollections.findOne({ _id: new ObjectId(id) });
+    if (!booking) {
+      return NextResponse.json(
+        { message: "Booking not found" },
+        { status: 404 }
+      );
+    }
+
+    const isOwner =
+      String(booking.userEmail || "").toLowerCase() === session.email.toLowerCase();
+    const isAdmin = session.role === "admin";
+    if (!isOwner && !isAdmin) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
+    if (!isAdmin) {
+      const policy = canCustomerModifyBooking(booking as unknown as Booking);
+      if (!policy.allowed) {
+        return NextResponse.json(
+          { message: policy.reason || "Cannot cancel within 24 hours of pickup." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const existingHistory: BookingStatusHistoryEntry[] = Array.isArray(
+      booking.statusHistory
+    )
+      ? booking.statusHistory
+      : [];
+
     const result = await bookingCollections.updateOne(
       { _id: new ObjectId(id) },
-      { $set: { status: "Canceled" } }
+      {
+        $set: {
+          status: "Canceled",
+          timelineStatus: "cancelled",
+          updatedAt: nowIso,
+          statusHistory: [
+            ...existingHistory,
+            {
+              status: "cancelled",
+              at: nowIso,
+              byEmail: session.email,
+              note: "Cancelled via bookings manager.",
+            },
+          ],
+        },
+      }
     );
 
     return NextResponse.json(result);
