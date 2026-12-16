@@ -1,17 +1,17 @@
 const FeaturesSection = () => {
   return (
-    <div className="bg-white py-16 flex md:flex-row flex-col w-11/12 mx-auto gap-8 items-center">
+    <div className="bg-white py-16 flex md:flex-row flex-col w-11/12 mx-auto">
       <div className="text-start pl-5">
         <span className="text-sm font-semibold text-red-500 bg-red-100 px-3 py-1 rounded-full uppercase">
           We Are The Best
         </span>
-        <h2 className="text-4xl font-bold mt-4 leading-tight">
+        <h1 className="text-4xl font-bold mt-4 leading-tight">
           Explore The World <br /> With Your Own Way Of Driving
-        </h2>
+        </h1>
       </div>
 
       <div className="flex flex-col md:flex-row justify-center gap-8">
-        <div className="bg-white shadow-md rounded-xl p-6 text-center w-full md:w-1/2">
+        <div className="bg-white shadow-md rounded-xl p-6 text-center w-full md:w-1/3">
           <div className="flex justify-center items-center w-16 h-16 mx-auto mb-4 border border-gray-300 rounded-full">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +35,7 @@ const FeaturesSection = () => {
           </p>
         </div>
 
-        <div className="bg-white shadow-md rounded-xl p-6 text-center w-full md:w-1/2">
+        <div className="bg-white shadow-md rounded-xl p-6 text-center w-full md:w-1/3">
           <div className="flex justify-center items-center w-16 h-16 mx-auto mb-4 border border-gray-300 rounded-full">
             <svg
               xmlns="http://www.w3.org/2000/svg"
