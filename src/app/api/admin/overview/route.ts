@@ -55,7 +55,7 @@ export async function GET() {
     }
 
     let activeTrips = 0;
-    let utilisedVehicleIds = new Set<string>();
+    const utilisedVehicleIds = new Set<string>();
 
     for (const b of bookings) {
       const tStatus = String(

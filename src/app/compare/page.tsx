@@ -17,11 +17,12 @@ function CompareContent() {
   const [loading, setLoading] = useState(true);
 
   const idsParam = searchParams.get("ids");
-  const activeIds = idsParam
-    ? idsParam.split(",").filter(Boolean).slice(0, 3)
-    : compareIds;
+  const joinedIds = idsParam
+    ? idsParam.split(",").filter(Boolean).slice(0, 3).join(",")
+    : compareIds.join(",");
 
   useEffect(() => {
+    const activeIds = joinedIds ? joinedIds.split(",").filter(Boolean) : [];
     let active = true;
     const loadCars = async () => {
       if (activeIds.length === 0) {
@@ -50,7 +51,7 @@ function CompareContent() {
     return () => {
       active = false;
     };
-  }, [activeIds.join(",")]);
+  }, [joinedIds]);
 
   return (
     <div className="mx-auto max-w-[1440px] border-x border-hairline">

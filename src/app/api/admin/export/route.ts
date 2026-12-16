@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 
   try {
     let csv = "";
-    let filename = `carola-${type}.csv`;
+    const filename = `carola-${type}.csv`;
 
     if (type === "cars") {
       const col = await getCarsCollection();
