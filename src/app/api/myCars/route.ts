@@ -1,28 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/auth";
+import { parsePrice } from "@/lib/format";
 import { getCarsCollection } from "@/lib/mongodb";
 
 export async function GET(request: NextRequest) {
+  const { session, errorResponse } = await requireAuth();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(request.url);
-    const userEmail = searchParams.get("email");
+    const requestedEmail = (searchParams.get("email") || "").trim().toLowerCase();
     const sortBy = searchParams.get("sortBy") || "";
     const order = searchParams.get("order") === "desc" ? -1 : 1;
 
-    if (!userEmail) {
-      return NextResponse.json(
-        { message: "Email query parameter is required" },
-        { status: 400 }
-      );
-    }
+    const targetEmail =
+      session.role === "admin" && requestedEmail
+        ? requestedEmail
+        : session.email;
 
-    const query = { email: userEmail };
+    const query = {
+      $or: [{ email: targetEmail }, { ownerUid: session.uid }],
+    };
+
     const sortOptions: Record<string, 1 | -1> = {};
-    if (sortBy) {
-      sortOptions[sortBy] = order;
+    if (sortBy === "dateAdded") {
+      sortOptions.dateAdded = order;
     }
 
     const carCollections = await getCarsCollection();
     const result = await carCollections.find(query).sort(sortOptions).toArray();
+
+    if (sortBy === "dailyRentalPrice") {
+      result.sort((a, b) => {
+        const diff =
+          parsePrice(a.dailyRentalPrice as number | string) -
+          parsePrice(b.dailyRentalPrice as number | string);
+        return order === -1 ? -diff : diff;
+      });
+    }
 
     return NextResponse.json(result);
   } catch (error) {

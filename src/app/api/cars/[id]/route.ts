@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/auth";
 import { getCarsCollection } from "@/lib/mongodb";
 
 interface RouteContext {
@@ -31,6 +32,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const { session, errorResponse } = await requireAuth();
+  if (errorResponse) return errorResponse;
+
   try {
     const { id } = await context.params;
     if (!ObjectId.isValid(id)) {
@@ -38,6 +42,22 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     }
 
     const carCollections = await getCarsCollection();
+    const existing = await carCollections.findOne({ _id: new ObjectId(id) });
+    if (!existing) {
+      return NextResponse.json({ message: "Car not found" }, { status: 404 });
+    }
+
+    const isOwner =
+      String(existing.email || "").toLowerCase() === session.email ||
+      (existing.ownerUid && existing.ownerUid === session.uid);
+
+    if (session.role !== "admin" && !isOwner) {
+      return NextResponse.json(
+        { message: "Forbidden: you do not own this listing" },
+        { status: 403 }
+      );
+    }
+
     const result = await carCollections.deleteOne({ _id: new ObjectId(id) });
     return NextResponse.json(result);
   } catch (error) {

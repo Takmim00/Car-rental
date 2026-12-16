@@ -50,3 +50,43 @@ export async function getBookingsCollection(): Promise<Collection> {
   const db = await getDatabase();
   return db.collection("booking");
 }
+
+export async function getUsersCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("users");
+}
+
+export async function getCouponsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("coupons");
+}
+
+export async function getReviewsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("reviews");
+}
+
+export async function getNotificationsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("notifications");
+}
+
+export async function getDocumentsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("documents");
+}
+
+export async function getPaymentsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("payments");
+}
+
+export async function getDriverLocationsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("driverLocations");
+}
+
+export async function getAuditLogsCollection(): Promise<Collection> {
+  const db = await getDatabase();
+  return db.collection("auditLogs");
+}

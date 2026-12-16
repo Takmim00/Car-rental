@@ -14,6 +14,7 @@ import {
 } from "firebase/auth";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -34,6 +35,7 @@ export interface AuthContextType {
   handleGoogleLogin: () => Promise<UserCredential>;
   updateUserProfile: (name: string, photo: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 export const authContext = createContext<AuthContextType | null>(null);
@@ -67,28 +69,64 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     return signOut(auth);
   };
 
+  const refreshProfile = useCallback(async () => {
+    try {
+      const { data } = await axios.get<AppUser>("/api/auth/profile", {
+        withCredentials: true,
+      });
+      setUser((prev) => ({
+        uid: data.uid ?? prev?.uid,
+        email: data.email ?? prev?.email ?? null,
+        displayName: data.displayName ?? prev?.displayName ?? null,
+        photoURL: data.photoURL ?? prev?.photoURL ?? null,
+        role: data.role ?? prev?.role ?? "customer",
+        phone: data.phone ?? prev?.phone ?? "",
+        savedCarIds: data.savedCarIds ?? prev?.savedCarIds ?? [],
+      }));
+    } catch {
+      // Ignore transient refresh errors
+    }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       try {
         if (currentUser?.email) {
-          const normalizedUser: AppUser = {
+          const idToken = await currentUser.getIdToken();
+          const { data } = await axios.post<{
+            success: boolean;
+            user?: AppUser;
+          }>("/api/jwt", { idToken }, { withCredentials: true });
+
+          const mergedUser: AppUser = {
             uid: currentUser.uid,
             email: currentUser.email,
-            displayName: currentUser.displayName,
-            photoURL: currentUser.photoURL,
+            displayName:
+              data.user?.displayName ?? currentUser.displayName ?? null,
+            photoURL: data.user?.photoURL ?? currentUser.photoURL ?? null,
+            role: data.user?.role ?? "customer",
+            phone: data.user?.phone ?? "",
+            savedCarIds: data.user?.savedCarIds ?? [],
           };
-          setUser(normalizedUser);
-          await axios.post(
-            "/api/jwt",
-            { email: currentUser.email },
-            { withCredentials: true }
-          );
+          setUser(mergedUser);
         } else {
           setUser(null);
           await axios.get("/api/logout", { withCredentials: true });
         }
       } catch (error) {
         console.error("Auth sync error:", error);
+        if (currentUser?.email) {
+          setUser({
+            uid: currentUser.uid,
+            email: currentUser.email,
+            displayName: currentUser.displayName,
+            photoURL: currentUser.photoURL,
+            role: "customer",
+            savedCarIds: [],
+          });
+        } else {
+          setUser(null);
+        }
       } finally {
         setLoading(false);
       }
@@ -123,6 +161,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     handleGoogleLogin,
     updateUserProfile,
     resetPassword,
+    refreshProfile,
   };
 
   return (
