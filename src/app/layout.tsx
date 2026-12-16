@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import Footer from "@/components/Footer";
+import MobileBookingBar from "@/components/MobileBookingBar";
 import Navbar from "@/components/Navbar";
 import Providers from "@/components/Providers";
 import "./globals.css";
@@ -52,15 +53,20 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>
+      <body className="carola-canvas flex min-h-screen flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ember focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:text-white"
+        >
+          Skip to content
+        </a>
         <Providers>
-          <div className="sticky top-0 z-50 backdrop-blur-2xl border-b border-b-red-400">
-            <Navbar />
-          </div>
-          <main className="min-h-[calc(100vh-432px)]">{children}</main>
-          <div className="bg-base-200">
-            <Footer />
-          </div>
+          <Navbar />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <MobileBookingBar />
         </Providers>
       </body>
     </html>

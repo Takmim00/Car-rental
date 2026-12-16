@@ -1,134 +1,164 @@
-import { FaFacebook, FaTwitter } from "react-icons/fa";
-import { RiInstagramFill } from "react-icons/ri";
+"use client";
 
-const Footer = () => {
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { BrandLogo, carolaToast } from "@/components/ui";
+
+export default function Footer() {
+  const [email, setEmail] = useState("");
+
+  const handleSubscribe = (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    carolaToast.success("Subscribed to Carola Private Dispatch", {
+      description: `Seasonal fleet drops will arrive at ${email.trim()}.`,
+    });
+    setEmail("");
+  };
+
   return (
-    <footer className="text-gray-800 py-10 w-11/12 mx-auto pb-24 md:pb-10">
-      <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div>
-          <div className="flex items-center mb-4">
-            <div className="text-red-600 text-2xl font-bold">
-              <img src="/assets/logo.png" alt="Carola" className="h-8" />
+    <footer className="border-t border-hairline bg-surface">
+      <div className="mx-auto max-w-[1440px] border-x border-hairline">
+        <div className="grid grid-cols-1 border-b border-hairline md:grid-cols-12">
+          {/* Brand Column */}
+          <div className="border-b border-hairline px-6 py-10 md:col-span-4 md:border-b-0 md:border-r md:px-8">
+            <Link href="/">
+              <BrandLogo size="md" />
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-silver">
+              Private luxury garage and chauffeur mobility across Dhaka and
+              Chattogram. Transparent rates, verified handovers, zero hidden
+              fees.
+            </p>
+            <div className="mt-6 space-y-1 font-mono text-xs text-silver">
+              <div>Gulshan Avenue, Road 71 · Dhaka 1212</div>
+              <div>concierge@carola.rentals</div>
+              <div>+880 1700-000000</div>
             </div>
           </div>
-          <p>57 Heol Isaf Station Road, Dhaka</p>
-          <p className="mt-2">info@example.com</p>
-          <p className="mt-2">029-2021-4012</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-lg mb-4">Resources</h4>
-          <ul className="space-y-2">
-            <li>
-              <a href="#" className="hover:text-red-600">
-                About Us
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Gallery
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Our Team
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Pricing
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Contact
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="font-semibold text-lg mb-4">Community</h4>
-          <ul className="space-y-2">
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Area Details
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Blog Grid
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                FAQ
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Service Areas
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-600">
-                Testimonials
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="font-semibold text-lg mb-4">Subscribe Newsletter</h4>
-          <p className="mb-4 text-gray-600">
-            Our estimated global carbon emissions by investing in greenhouse.
-          </p>
-          <form className="flex flex-col">
-            <input
-              type="email"
-              placeholder="Email Address"
-              className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600 mb-4"
-            />
-            <button
-              type="button"
-              className="bg-red-600 text-white py-2 rounded-md hover:bg-red-700"
-            >
-              Subscribe
-            </button>
-          </form>
-        </div>
-      </div>
-      <div className="border-t border-gray-200 mt-10 pt-4">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-600 text-sm">
-            Copyright © {new Date().getFullYear()}{" "}
-            <span className="text-red-600">Carola</span>, Inc. All Rights
-            Reserved
-          </p>
-          <div className="flex space-x-4 mt-4 md:mt-0">
-            <a
-              href="#"
-              aria-label="Carola on Facebook"
-              className="text-gray-600 hover:text-red-600 text-2xl"
-            >
-              <FaFacebook aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="Carola on Twitter"
-              className="text-gray-600 hover:text-red-600 text-2xl"
-            >
-              <FaTwitter aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="Carola on Instagram"
-              className="text-gray-600 hover:text-red-600 text-2xl"
-            >
-              <RiInstagramFill aria-hidden="true" />
-            </a>
+
+          {/* Fleet & Services */}
+          <div className="border-b border-hairline px-6 py-10 md:col-span-2 md:border-b-0 md:border-r">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              Garage
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link href="/fleet" className="text-silver hover:text-ink">
+                  Available Fleet
+                </Link>
+              </li>
+              <li>
+                <Link href="/chauffeur" className="text-silver hover:text-ink">
+                  Chauffeur Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/locations" className="text-silver hover:text-ink">
+                  Pickup Hubs
+                </Link>
+              </li>
+              <li>
+                <Link href="/offers" className="text-silver hover:text-ink">
+                  Seasonal Offers
+                </Link>
+              </li>
+            </ul>
           </div>
+
+          {/* Company & Legal */}
+          <div className="border-b border-hairline px-6 py-10 md:col-span-2 md:border-b-0 md:border-r">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              Information
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link href="/about" className="text-silver hover:text-ink">
+                  About Carola
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="text-silver hover:text-ink">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-silver hover:text-ink">
+                  Contact &amp; Support
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="text-silver hover:text-ink">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="text-silver hover:text-ink">
+                  Privacy Policy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Private Dispatch & Concierge */}
+          <div className="px-6 py-10 md:col-span-4 md:px-8">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              Private Dispatch
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-silver">
+              Receive new fleet arrivals and member privilege codes before
+              public release.
+            </p>
+            <form onSubmit={handleSubscribe} className="mt-4 flex gap-2">
+              <label htmlFor="footer-newsletter" className="sr-only">
+                Email address for Carola dispatch
+              </label>
+              <input
+                id="footer-newsletter"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@domain.com"
+                className="h-10 min-w-0 flex-1 border border-hairline bg-inset px-3 text-sm text-ink placeholder:text-muted focus:border-ember focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="h-10 shrink-0 bg-ember px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-white transition-colors hover:bg-ember-hover"
+              >
+                Join
+              </button>
+            </form>
+
+            <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-hairline pt-4">
+              <a
+                href="https://wa.me/8801700000000"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-ember-text hover:text-ink"
+              >
+                <span>WhatsApp Concierge</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <Link
+                href="/login"
+                className="font-mono text-[11px] uppercase tracking-[0.1em] text-silver hover:text-ink"
+              >
+                Member Sign In
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 font-mono text-[11px] text-muted sm:flex-row sm:items-center sm:px-8">
+          <span>
+            © {new Date().getFullYear()} CAROLA PRIVATE GARAGE. ALL RIGHTS
+            RESERVED.
+          </span>
+          <span>TRANSPARENT RATES · SERVER-VERIFIED RESERVATIONS</span>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

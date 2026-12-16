@@ -1,277 +1,317 @@
 "use client";
 
-import { Calendar, Car, Home, LogOut, Plus } from "lucide-react";
+import {
+  ArrowUpRight,
+  Calendar,
+  Car,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Plus,
+  User as UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { BrandLogo, Drawer, ThemeToggle } from "@/components/ui";
 import { useAuth } from "@/providers/AuthProvider";
 
-const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+const PUBLIC_NAV_LINKS = [
+  { href: "/fleet", label: "Fleet" },
+  { href: "/chauffeur", label: "Chauffeur" },
+  { href: "/locations", label: "Locations" },
+  { href: "/offers", label: "Offers" },
+];
+
+const DRAWER_SECONDARY_LINKS = [
+  { href: "/about", label: "About Atelier" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Concierge & Support" },
+  { href: "/terms", label: "Terms of Rental" },
+  { href: "/privacy", label: "Privacy Policy" },
+];
+
+export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const [indexOpen, setIndexOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen((prev) => !prev);
-  };
-
-  const toggleProfileDropdown = () => {
-    setIsProfileDropdownOpen((prev) => !prev);
-  };
-
-  const isActiveLink = (path: string) => pathname === path;
-
-  const bottomNavLinks = [
-    { to: "/", label: "Home", icon: Home },
-    { to: "/availableCar", label: "Cars", icon: Car },
-    { to: "/myBooking", label: "Bookings", icon: Calendar },
-    { to: "/addCar", label: "Add Car", icon: Plus },
-  ];
-
-  const desktopNavLinks = [
-    { to: "/", label: "Home", icon: Home },
-    { to: "/availableCar", label: "Available Cars", icon: Car },
-    ...(user
-      ? [
-          { to: "/addCar", label: "Add Car", icon: Plus },
-          { to: "/myCar", label: "My Cars", icon: Car },
-          { to: "/myBooking", label: "My Bookings", icon: Calendar },
-        ]
-      : []),
-  ];
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   return (
     <>
-      {/* Top Header - Desktop & Mobile */}
-      <nav className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-14">
-            {/* Logo */}
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="flex gap-2 items-center">
-                <img src="/assets/logo.png" alt="Carola" className="h-8" />
-              </Link>
-            </div>
+      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+        <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center border-x border-hairline px-4 sm:px-8">
+          {/* Left Slot: Index Trigger & Desktop Nav */}
+          <div className="flex items-center gap-6">
+            <button
+              type="button"
+              onClick={() => setIndexOpen(true)}
+              aria-label="Open navigation index"
+              className="inline-flex items-center gap-2 border border-hairline bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:border-border-strong"
+            >
+              <Menu className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Index</span>
+            </button>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-1">
-              {desktopNavLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.to}
-                    href={link.to}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                      isActiveLink(link.to)
-                        ? "bg-red-50 text-red-600 font-bold"
-                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Desktop Auth Section */}
-            <div className="hidden md:flex items-center space-x-3">
-              {user ? (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={toggleProfileDropdown}
-                    className="flex items-center space-x-3 text-sm rounded-full p-1 hover:bg-gray-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                  >
-                    <img
-                      className="h-10 w-10 rounded-full object-cover border-2 border-gray-200"
-                      src={user.photoURL || "/assets/icon.png"}
-                      alt={user.displayName || "Profile"}
-                      referrerPolicy="no-referrer"
-                    />
-                    <span className="text-gray-700 font-medium">
-                      {user.displayName}
-                    </span>
-                  </button>
-
-                  {/* Desktop Profile Dropdown */}
-                  {isProfileDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg py-2 ring-1 ring-black ring-opacity-5 z-50">
-                      <div className="flex items-center justify-start gap-2 px-4 py-2">
-                        <div className="flex flex-col space-y-1 leading-none">
-                          <p className="font-medium">{user.displayName}</p>
-                          <p className="w-[200px] truncate text-sm text-gray-500">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                      <hr className="my-2" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          logout();
-                          setIsProfileDropdownOpen(false);
-                        }}
-                        className="flex items-center space-x-2 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200"
-                      >
-                        <LogOut className="h-4 w-4" />
-                        <span>Log out</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-6 lg:flex"
+            >
+              {PUBLIC_NAV_LINKS.map((link) => (
                 <Link
-                  href="/login"
-                  className="bg-gradient-to-r from-red-500 to-purple-600 hover:from-red-600 hover:to-purple-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200"
-                >
-                  Sign In
-                </Link>
-              )}
-            </div>
-
-            {/* Mobile Profile/Menu Button */}
-            <div className="md:hidden flex items-center space-x-2">
-              {user ? (
-                <button
-                  type="button"
-                  onClick={toggleMobileMenu}
-                  className="relative h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                >
-                  <img
-                    src={user.photoURL || "/assets/icon.png"}
-                    alt={user.displayName || "Profile"}
-                    className="h-10 w-10 rounded-full object-cover border-2 border-gray-200"
-                    referrerPolicy="no-referrer"
-                  />
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  className="bg-gradient-to-r from-red-500 to-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
-                >
-                  Sign In
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Profile Menu */}
-        {isMobileMenuOpen && user && (
-          <div className="md:hidden border-t border-gray-200 bg-white shadow-lg">
-            <div className="px-4 py-6 space-y-6">
-              <div className="flex items-center space-x-4">
-                <img
-                  src={user.photoURL || "/assets/icon.png"}
-                  alt={user.displayName || "Profile"}
-                  className="h-16 w-16 rounded-full object-cover border-2 border-gray-200"
-                  referrerPolicy="no-referrer"
-                />
-                <div>
-                  <h3 className="font-semibold text-lg text-gray-900">
-                    {user.displayName}
-                  </h3>
-                  <p className="text-sm text-gray-500">{user.email}</p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Link
-                  href="/addCar"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <Plus className="h-5 w-5 text-gray-600" />
-                  <span className="font-medium">Add Car</span>
-                </Link>
-                <Link
-                  href="/myCar"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <Car className="h-5 w-5 text-gray-600" />
-                  <span className="font-medium">My Cars</span>
-                </Link>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="flex items-center space-x-3 w-full p-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-              >
-                <LogOut className="h-5 w-5" />
-                <span className="font-medium">Log out</span>
-              </button>
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* Bottom Navigation - Mobile Only */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
-        <div className="bg-white border-t border-gray-200 px-2 py-1 safe-area-pb">
-          <div className="flex items-center justify-around">
-            {bottomNavLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = isActiveLink(link.to);
-
-              return (
-                <Link
-                  key={link.to}
-                  href={link.to}
-                  className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all duration-200 relative min-w-[60px] ${
-                    isActive
-                      ? "bg-red-50 text-red-600"
-                      : "text-gray-600 hover:text-gray-900 active:bg-gray-50"
+                  key={link.href}
+                  href={link.href}
+                  className={`font-sans text-xs uppercase tracking-[0.12em] transition-colors ${
+                    isActive(link.href)
+                      ? "font-semibold text-ember-text"
+                      : "text-silver hover:text-ink"
                   }`}
                 >
-                  <div className="relative">
-                    <Icon
-                      className={`h-6 w-6 ${
-                        isActive ? "text-red-600" : "text-gray-600"
-                      }`}
-                    />
-                  </div>
-                  <span
-                    className={`text-xs mt-1 font-medium ${
-                      isActive ? "text-red-600" : "text-gray-600"
-                    }`}
-                  >
-                    {link.label}
-                  </span>
+                  {link.label}
                 </Link>
-              );
-            })}
+              ))}
+            </nav>
+          </div>
+
+          {/* Center Slot: Architectural Logo */}
+          <Link href="/" className="justify-self-center">
+            <BrandLogo size="md" />
+          </Link>
+
+          {/* Right Slot: Theme Toggle, Auth & Persistent Reserve CTA */}
+          <div className="flex items-center justify-end gap-2.5 sm:gap-3">
+            <ThemeToggle className="hidden xl:inline-flex" />
+
+            {user ? (
+              <div className="relative hidden md:block">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((o) => !o)}
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex items-center gap-2 border border-hairline bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:border-border-strong"
+                >
+                  <UserIcon className="h-3.5 w-3.5 text-ember-text" aria-hidden="true" />
+                  <span className="max-w-[110px] truncate">
+                    {user.displayName || user.email?.split("@")[0] || "Account"}
+                  </span>
+                  <ChevronDown className="h-3 w-3 text-silver" aria-hidden="true" />
+                </button>
+
+                {profileOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setProfileOpen(false)}
+                    />
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-50 mt-2 w-60 border border-hairline bg-surface shadow-2xl"
+                    >
+                      <div className="border-b border-hairline px-4 py-3">
+                        <div className="truncate text-sm font-medium text-ink">
+                          {user.displayName || "Carola Member"}
+                        </div>
+                        <div className="truncate font-mono text-[11px] text-silver">
+                          {user.email}
+                        </div>
+                      </div>
+                      <div className="py-1">
+                        <Link
+                          href="/myBooking"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
+                        >
+                          <Calendar className="h-4 w-4" aria-hidden="true" />
+                          <span>My Bookings</span>
+                        </Link>
+                        <Link
+                          href="/myCar"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
+                        >
+                          <Car className="h-4 w-4" aria-hidden="true" />
+                          <span>Manage Fleet</span>
+                        </Link>
+                        <Link
+                          href="/addCar"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-silver hover:bg-surface-2 hover:text-ink"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>Add Vehicle</span>
+                        </Link>
+                      </div>
+                      <div className="border-t border-hairline p-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            logout();
+                            setProfileOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3 py-2 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-ember-text hover:bg-ember-subtle"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden border border-hairline bg-surface px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-border-strong sm:inline-flex"
+              >
+                Sign In
+              </Link>
+            )}
+
+            <Link
+              href="/fleet"
+              className="inline-flex items-center gap-1.5 bg-ember px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-ember-hover sm:px-4"
+            >
+              <span>Reserve</span>
+              <span aria-hidden="true">+</span>
+            </Link>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Floating Action Button - Mobile Only */}
-      {user && (
-        <div className="md:hidden fixed bottom-20 right-4 z-40">
-          <Link
-            href="/addCar"
-            className="flex items-center justify-center h-14 w-14 bg-gradient-to-r from-red-500 to-purple-600 hover:from-red-600 hover:to-purple-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 active:scale-95"
-          >
-            <Plus className="h-6 w-6" />
-          </Link>
+      {/* Full Navigation Index Drawer */}
+      <Drawer
+        open={indexOpen}
+        onClose={() => setIndexOpen(false)}
+        side="left"
+        subtitle="Navigation Index"
+        title="Atelier Carola"
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <ThemeToggle />
+            <Link
+              href="/fleet"
+              onClick={() => setIndexOpen(false)}
+              className="inline-flex items-center gap-1.5 bg-ember px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-white hover:bg-ember-hover"
+            >
+              <span>Browse Fleet</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        }
+      >
+        <div className="space-y-8">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              01 / Garage &amp; Booking
+            </div>
+            <div className="mt-3 divide-y divide-hairline border-y border-hairline">
+              <Link
+                href="/"
+                onClick={() => setIndexOpen(false)}
+                className="flex items-center justify-between py-3 font-display text-2xl text-ink hover:text-ember-text"
+              >
+                <span>Home Showcase</span>
+                <span className="font-mono text-[11px] text-muted">00</span>
+              </Link>
+              {PUBLIC_NAV_LINKS.map((link, idx) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIndexOpen(false)}
+                  className="flex items-center justify-between py-3 font-display text-2xl text-ink hover:text-ember-text"
+                >
+                  <span>{link.label}</span>
+                  <span className="font-mono text-[11px] text-muted">
+                    0{idx + 1}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              02 / Account &amp; Concierge
+            </div>
+            <div className="mt-3 space-y-2">
+              {user ? (
+                <>
+                  <Link
+                    href="/myBooking"
+                    onClick={() => setIndexOpen(false)}
+                    className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
+                  >
+                    My Bookings ({user.email})
+                  </Link>
+                  <Link
+                    href="/myCar"
+                    onClick={() => setIndexOpen(false)}
+                    className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
+                  >
+                    Manage Fleet
+                  </Link>
+                  <Link
+                    href="/addCar"
+                    onClick={() => setIndexOpen(false)}
+                    className="block border border-hairline bg-inset px-4 py-2.5 text-sm text-ink hover:border-border-strong"
+                  >
+                    Add Vehicle
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setIndexOpen(false);
+                    }}
+                    className="w-full border border-hairline px-4 py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-ember-text hover:bg-ember-subtle"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setIndexOpen(false)}
+                    className="border border-hairline bg-inset px-4 py-2.5 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:border-border-strong"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setIndexOpen(false)}
+                    className="bg-ember px-4 py-2.5 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-white hover:bg-ember-hover"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              03 / Information
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {DRAWER_SECONDARY_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIndexOpen(false)}
+                  className="text-sm text-silver hover:text-ink"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
-      )}
-
-      {/* Overlay for profile dropdown */}
-      {isProfileDropdownOpen && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setIsProfileDropdownOpen(false)}
-        />
-      )}
+      </Drawer>
     </>
   );
-};
-
-export default Navbar;
+}
