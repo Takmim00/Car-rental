@@ -160,12 +160,12 @@ export default function Hero3DStage() {
 
             const model = gltf.scene;
             model.traverse((node) => {
-              if (/logo|khronos|commerce|badge/i.test(node.name)) {
+              if (/logo|khronos|commerce|badge|plate|license/i.test(node.name)) {
                 node.visible = false;
               }
             });
 
-            // Center & scale consistently
+            // Center & scale consistently, biased right so left headline stays crisp
             const box = new THREE.Box3().setFromObject(model);
             const size = box.getSize(new THREE.Vector3());
             const center = box.getCenter(new THREE.Vector3());
@@ -173,7 +173,7 @@ export default function Hero3DStage() {
             const scale = 3.85 / maxDim;
             model.scale.setScalar(scale);
             model.position.set(
-              -center.x * scale + 0.55,
+              -center.x * scale + 0.85,
               -box.min.y * scale,
               -center.z * scale
             );

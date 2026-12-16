@@ -111,7 +111,7 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
             if (cancelled) return;
             const model = gltf.scene;
             model.traverse((node) => {
-              if (/logo|khronos|commerce|badge/i.test(node.name)) {
+              if (/logo|khronos|commerce|badge|plate|license/i.test(node.name)) {
                 node.visible = false;
               }
             });
