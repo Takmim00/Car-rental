@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FaqExplorer from "@/components/faq/FaqExplorer";
+import FaqAssistant from "@/components/support/FaqAssistant";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | Carola",
@@ -28,7 +29,8 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="px-6 py-10 sm:px-10">
+      <section className="space-y-10 px-6 py-10 sm:px-10">
+        <FaqAssistant />
         <FaqExplorer />
       </section>
     </div>

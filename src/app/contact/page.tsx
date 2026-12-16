@@ -2,6 +2,7 @@ import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/contact/ContactForm";
+import FaqAssistant from "@/components/support/FaqAssistant";
 
 export const metadata: Metadata = {
   title: "Contact & Concierge Support | Carola",
@@ -91,6 +92,10 @@ export default function ContactPage() {
             <ContactForm />
           </div>
         </div>
+      </section>
+
+      <section className="border-t border-hairline px-6 py-10 sm:px-10">
+        <FaqAssistant />
       </section>
     </div>
   );

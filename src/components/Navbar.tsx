@@ -2,6 +2,7 @@
 
 import {
   ArrowUpRight,
+  Bell,
   Calendar,
   Car,
   ChevronDown,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLogo, Drawer, ThemeToggle } from "@/components/ui";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -39,6 +40,26 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const [indexOpen, setIndexOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user?.email) {
+      setUnreadCount(0);
+      return;
+    }
+    let active = true;
+    fetch("/api/notifications")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { unreadCount?: number } | null) => {
+        if (active && typeof data?.unreadCount === "number") {
+          setUnreadCount(data.unreadCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.email, pathname]);
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
@@ -84,9 +105,24 @@ export default function Navbar() {
             <BrandLogo size="md" />
           </Link>
 
-          {/* Right Slot: Theme Toggle, Auth & Persistent Reserve CTA */}
+          {/* Right Slot: Theme Toggle, Notifications, Auth & Persistent Reserve CTA */}
           <div className="flex items-center justify-end gap-2.5 sm:gap-3">
             <ThemeToggle className="hidden xl:inline-flex" />
+
+            {user && (
+              <Link
+                href="/account?tab=notifications"
+                aria-label={`Notifications (${unreadCount} unread)`}
+                className="relative hidden h-8 w-8 items-center justify-center border border-hairline bg-surface text-silver transition-colors hover:border-border-strong hover:text-ink sm:inline-flex"
+              >
+                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center bg-ember px-1 font-mono text-[9px] font-medium text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
             {user ? (
               <div className="relative hidden md:block">
