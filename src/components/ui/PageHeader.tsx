@@ -17,17 +17,22 @@ export default function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <section className={cn("relative overflow-hidden pb-12 pt-36 sm:pt-40", className)}>
+    <section
+      className={cn(
+        "relative overflow-hidden border-b border-white/[0.06] bg-ink-950 pb-10 pt-28 sm:pt-32",
+        className
+      )}
+    >
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-gold-500/10 blur-[120px]"
+        className="pointer-events-none absolute -top-24 left-1/2 h-[320px] w-[720px] -translate-x-1/2 rounded-full bg-gold-400/[0.08] blur-[110px]"
       />
-      <div className="container-lux relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="container-lux relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <span className="eyebrow">{eyebrow}</span>
-          <h1 className="heading-lg mt-5">{title}</h1>
+          <h1 className="heading-lg mt-3">{title}</h1>
           {description && (
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-mist">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-mist sm:text-base">
               {description}
             </p>
           )}

@@ -104,7 +104,7 @@ function AddCarContent() {
         eyebrow="Owner studio"
         title={
           <>
-            List your <em className="text-gold-gradient italic">vehicle.</em>
+            List your <span className="text-gold-gradient">vehicle.</span>
           </>
         }
         description="Add your luxury car to the Carola collection with full specifications, high-resolution imagery and daily pricing."

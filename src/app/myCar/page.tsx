@@ -20,10 +20,10 @@ import Spinner from "@/components/ui/Spinner";
 import { luxSwal } from "@/lib/swal";
 import {
   cn,
-  FALLBACK_CAR_IMAGE,
   formatDate,
   formatPrice,
   isCarAvailable,
+  normalizeImageUrl,
 } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { Car } from "@/types";
@@ -114,7 +114,7 @@ function MyCarContent() {
         eyebrow="Owner garage"
         title={
           <>
-            Manage your <em className="text-gold-gradient italic">fleet.</em>
+            Manage your <span className="text-gold-gradient">fleet.</span>
           </>
         }
         description="Monitor live availability, refine pricing and manage every vehicle you have listed on Carola."
@@ -228,7 +228,7 @@ function MyCarContent() {
                 >
                   <div className="flex items-center gap-5">
                     <img
-                      src={car.images?.[0] || FALLBACK_CAR_IMAGE}
+                      src={normalizeImageUrl(car.images?.[0])}
                       alt={car.carModel}
                       className="h-24 w-36 shrink-0 rounded-2xl border border-white/10 object-cover"
                     />

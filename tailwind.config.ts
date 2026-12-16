@@ -11,25 +11,25 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          950: "#070708",
-          900: "#0B0B0D",
-          800: "#121215",
-          700: "#1A1A1F",
-          600: "#26262D",
+          950: "#08090C",
+          900: "#0F1117",
+          800: "#161922",
+          700: "#1E222E",
+          600: "#2A3040",
         },
         gold: {
-          200: "#F3E7CC",
-          300: "#EBD9B4",
-          400: "#D9BF8C",
-          500: "#C9A96E",
-          600: "#A88A52",
-          700: "#7E6639",
+          200: "#F5E6C8",
+          300: "#E7CC98",
+          400: "#D4AF6A",
+          500: "#C29A4E",
+          600: "#9E7B38",
+          700: "#785C28",
         },
-        ivory: "#F4EFE6",
-        mist: "#9A968E",
+        ivory: "#F5F6F8",
+        mist: "#9499A8",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
@@ -41,15 +41,10 @@ const config: Config = {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
-        "pulse-glow": {
-          "0%, 100%": { opacity: "0.45" },
-          "50%": { opacity: "0.8" },
-        },
       },
       animation: {
-        marquee: "marquee 45s linear infinite",
-        shimmer: "shimmer 2.2s linear infinite",
-        "pulse-glow": "pulse-glow 6s ease-in-out infinite",
+        marquee: "marquee 40s linear infinite",
+        shimmer: "shimmer 2s linear infinite",
       },
       transitionTimingFunction: {
         lux: "cubic-bezier(0.22, 1, 0.36, 1)",

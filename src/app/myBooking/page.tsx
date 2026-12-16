@@ -34,9 +34,9 @@ import {
   cn,
   daysBetween,
   EASE_LUX,
-  FALLBACK_CAR_IMAGE,
   formatDate,
   formatPrice,
+  normalizeImageUrl,
 } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import type { Booking } from "@/types";
@@ -241,7 +241,7 @@ function MyBookingContent() {
         eyebrow="Member dashboard"
         title={
           <>
-            My <em className="text-gold-gradient italic">reservations.</em>
+            My <span className="text-gold-gradient">reservations.</span>
           </>
         }
         description="Track your upcoming drives, modify pick-up and return dates, or review your rental history."
@@ -336,7 +336,7 @@ function MyBookingContent() {
                 >
                   <div className="flex items-center gap-5">
                     <img
-                      src={book.image || FALLBACK_CAR_IMAGE}
+                      src={normalizeImageUrl(book.image)}
                       alt={book.carModel}
                       className="h-24 w-32 shrink-0 rounded-2xl border border-white/10 object-cover"
                     />

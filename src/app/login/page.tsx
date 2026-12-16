@@ -47,7 +47,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center pb-20 pt-32">
+    <div className="relative flex min-h-screen items-center pb-16 pt-28">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[860px] -translate-x-1/2 rounded-full bg-gold-500/10 blur-[140px]"
@@ -56,11 +56,11 @@ function LoginContent() {
       <div className="container-lux relative grid items-center gap-10 lg:grid-cols-12">
         {/* Left Editorial Visual */}
         <div className="hidden lg:col-span-6 lg:block">
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
+          <div className="relative overflow-hidden rounded-3xl border border-white/10">
             <img
-              src="/assets/logIN.jpg"
+              src="/images/hero-amg.jpg"
               alt="Carola luxury fleet"
-              className="h-[580px] w-full object-cover opacity-70"
+              className="h-[560px] w-full object-cover opacity-75"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/50 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-10">
@@ -81,7 +81,7 @@ function LoginContent() {
 
         {/* Right Sign-in Glass Form */}
         <div className="lg:col-span-6 lg:pl-8">
-          <div className="glass mx-auto w-full max-w-md rounded-[2rem] p-8 sm:p-10">
+          <div className="glass mx-auto w-full max-w-md rounded-3xl p-8 sm:p-10">
             <span className="eyebrow">Member access</span>
             <h1 className="heading-md mt-4">Sign in</h1>
             <p className="mt-2 text-sm text-mist">

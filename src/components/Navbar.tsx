@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   CalendarCheck,
   CarFront,
+  ChevronDown,
   LogOut,
   Menu,
   Plus,
@@ -20,25 +16,24 @@ import { useEffect, useState } from "react";
 import { cn, EASE_LUX, initials } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 
-const NAV_LINKS = [
+const PUBLIC_LINKS = [
   { href: "/", label: "Home" },
   { href: "/availableCar", label: "Fleet" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#membership", label: "Membership" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "About" },
 ];
 
-const ACCOUNT_LINKS = [
+const MEMBER_LINKS = [
   { href: "/myBooking", label: "My Bookings", icon: CalendarCheck },
   { href: "/myCar", label: "My Garage", icon: CarFront },
-  { href: "/addCar", label: "List a Car", icon: Plus },
+  { href: "/addCar", label: "List Car", icon: Plus },
 ];
 
 function Avatar({
   src,
   name,
   email,
-  size = 38,
+  size = 34,
 }: {
   src: string | null;
   name: string | null;
@@ -49,16 +44,16 @@ function Avatar({
     return (
       <img
         src={src}
-        alt={name || "Profile"}
+        alt={name || "Member"}
         referrerPolicy="no-referrer"
-        className="rounded-full border border-gold-500/40 object-cover"
+        className="rounded-full border border-gold-400/40 object-cover"
         style={{ width: size, height: size }}
       />
     );
   }
   return (
     <span
-      className="flex items-center justify-center rounded-full border border-gold-500/40 bg-gold-500/10 text-xs font-semibold text-gold-300"
+      className="flex items-center justify-center rounded-full border border-gold-400/40 bg-gold-400/15 text-xs font-semibold text-gold-300"
       style={{ width: size, height: size }}
     >
       {initials(name, email)}
@@ -69,17 +64,8 @@ function Avatar({
 export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious() ?? 0;
-    setScrolled(latest > 24);
-    setHidden(latest > previous && latest > 320);
-  });
 
   useEffect(() => {
     setMenuOpen(false);
@@ -87,9 +73,8 @@ export default function Navbar() {
   }, [pathname]);
 
   const isActive = (href: string) => {
-    if (href.startsWith("/#")) return false;
     if (href === "/") return pathname === "/";
-    return pathname?.startsWith(href);
+    return pathname === href || pathname?.startsWith(`${href}/`);
   };
 
   const handleLogout = async () => {
@@ -100,260 +85,339 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.header
-        animate={{ y: hidden && !menuOpen ? -120 : 0 }}
-        transition={{ duration: 0.5, ease: EASE_LUX }}
-        className="fixed inset-x-0 top-0 z-50"
-      >
-        <div
-          className={cn(
-            "transition-all duration-700 ease-lux",
-            scrolled ? "pt-3" : "pt-6"
-          )}
-        >
-          <div className="container-lux">
-            <nav
-              className={cn(
-                "flex items-center justify-between rounded-full py-2.5 pl-6 pr-2.5 transition-all duration-700 ease-lux",
-                scrolled
-                  ? "glass shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]"
-                  : "border border-transparent"
-              )}
-            >
-              <Link
-                href="/"
-                className="font-display text-xl tracking-[0.35em] text-ivory sm:text-2xl"
+      <header className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-white/[0.07] bg-ink-950/85 backdrop-blur-xl">
+        <div className="container-lux flex h-full items-center justify-between gap-4">
+          {/* Brand */}
+          <Link href="/" className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-400/40 bg-gold-400/10">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4 text-gold-300"
+                stroke="currentColor"
+                strokeWidth={2}
               >
-                CAROLA<span className="text-gold-500">.</span>
-              </Link>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v9m0 0-6.5 4.5M12 12l6.5 4.5" />
+              </svg>
+            </span>
+            <span className="font-display text-lg font-bold tracking-[0.26em] text-ivory">
+              CAROLA
+            </span>
+          </Link>
 
-              <ul className="hidden items-center gap-1 lg:flex">
-                {NAV_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={cn(
-                        "relative rounded-full px-4 py-2 text-[13px] tracking-wide transition-colors duration-300",
-                        isActive(link.href)
-                          ? "text-ivory"
-                          : "text-mist hover:text-ivory"
-                      )}
-                    >
-                      {isActive(link.href) && (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-0 rounded-full bg-white/[0.06]"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        />
-                      )}
-                      <span className="relative">{link.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex items-center gap-2">
-                {user ? (
-                  <div className="relative hidden lg:block">
-                    <button
-                      type="button"
-                      onClick={() => setProfileOpen((v) => !v)}
-                      className="flex items-center gap-3 rounded-full py-1 pl-1 pr-4 transition-colors hover:bg-white/[0.05]"
-                      aria-label="Open account menu"
-                    >
-                      <Avatar
-                        src={user.photoURL}
-                        name={user.displayName}
-                        email={user.email}
-                      />
-                      <span className="max-w-[120px] truncate text-sm text-ivory">
-                        {user.displayName || "Account"}
-                      </span>
-                    </button>
-
-                    <AnimatePresence>
-                      {profileOpen && (
-                        <>
-                          <div
-                            className="fixed inset-0 z-40"
-                            onClick={() => setProfileOpen(false)}
-                          />
-                          <motion.div
-                            initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                            transition={{ duration: 0.3, ease: EASE_LUX }}
-                            className="glass absolute right-0 top-14 z-50 w-72 rounded-2xl p-2 shadow-2xl"
-                          >
-                            <div className="flex items-center gap-3 border-b border-white/5 px-3 pb-4 pt-3">
-                              <Avatar
-                                src={user.photoURL}
-                                name={user.displayName}
-                                email={user.email}
-                                size={44}
-                              />
-                              <div className="min-w-0">
-                                <p className="truncate font-medium">
-                                  {user.displayName || "Member"}
-                                </p>
-                                <p className="truncate text-xs text-mist">
-                                  {user.email}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="py-2">
-                              {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
-                                <Link
-                                  key={href}
-                                  href={href}
-                                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-mist transition-colors hover:bg-white/[0.05] hover:text-ivory"
-                                >
-                                  <Icon size={16} className="text-gold-400" />
-                                  {label}
-                                </Link>
-                              ))}
-                            </div>
-                            <button
-                              type="button"
-                              onClick={handleLogout}
-                              className="flex w-full items-center gap-3 rounded-xl border-t border-white/5 px-3 py-3 text-sm text-mist transition-colors hover:bg-white/[0.05] hover:text-ivory"
-                            >
-                              <LogOut size={16} />
-                              Sign out
-                            </button>
-                          </motion.div>
-                        </>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ) : (
-                  <Link
-                    href="/login"
-                    className="hidden px-3 text-sm text-mist transition-colors hover:text-ivory lg:inline-flex"
-                  >
-                    Sign in
-                  </Link>
-                )}
-
+          {/* Center Primary Navigation */}
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            {PUBLIC_LINKS.map((link) => {
+              const active = isActive(link.href);
+              return (
                 <Link
-                  href="/availableCar"
-                  className="btn-gold hidden !px-5 !py-2.5 text-xs sm:inline-flex"
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    active ? "text-ivory" : "text-mist hover:text-ivory"
+                  )}
                 >
-                  Reserve now
+                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="navbar-indicator"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-x-3 -bottom-[17px] h-[2px] rounded-full bg-gold-400"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+
+            {user && (
+              <>
+                <span className="mx-2 h-4 w-px bg-white/10" />
+                <Link
+                  href="/myBooking"
+                  className={cn(
+                    "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    isActive("/myBooking")
+                      ? "text-ivory"
+                      : "text-mist hover:text-ivory"
+                  )}
+                >
+                  My Bookings
+                  {isActive("/myBooking") && (
+                    <motion.span
+                      layoutId="navbar-indicator"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-x-3 -bottom-[17px] h-[2px] rounded-full bg-gold-400"
+                    />
+                  )}
+                </Link>
+                <Link
+                  href="/myCar"
+                  className={cn(
+                    "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    isActive("/myCar")
+                      ? "text-ivory"
+                      : "text-mist hover:text-ivory"
+                  )}
+                >
+                  My Garage
+                  {isActive("/myCar") && (
+                    <motion.span
+                      layoutId="navbar-indicator"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-x-3 -bottom-[17px] h-[2px] rounded-full bg-gold-400"
+                    />
+                  )}
+                </Link>
+              </>
+            )}
+          </nav>
+
+          {/* Right Actions */}
+          <div className="flex items-center gap-2.5">
+            {user ? (
+              <>
+                <Link
+                  href="/addCar"
+                  className="btn-outline hidden !rounded-xl !px-3.5 !py-2 text-xs sm:inline-flex"
+                >
+                  <Plus size={14} className="text-gold-400" /> List Car
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(true)}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-ivory transition-colors hover:border-gold-500/60 lg:hidden"
-                  aria-label="Open menu"
+                <div className="relative hidden lg:block">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen((v) => !v)}
+                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-3 transition-colors hover:border-gold-400/40"
+                    aria-label="Account menu"
+                  >
+                    <Avatar
+                      src={user.photoURL}
+                      name={user.displayName}
+                      email={user.email}
+                      size={30}
+                    />
+                    <span className="max-w-[110px] truncate text-xs font-medium text-ivory">
+                      {user.displayName || "Member"}
+                    </span>
+                    <ChevronDown size={14} className="text-mist" />
+                  </button>
+
+                  <AnimatePresence>
+                    {profileOpen && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setProfileOpen(false)}
+                        />
+                        <motion.div
+                          initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                          transition={{ duration: 0.2, ease: EASE_LUX }}
+                          className="glass-panel absolute right-0 top-12 z-50 w-64 rounded-2xl p-2 shadow-2xl"
+                        >
+                          <div className="flex items-center gap-3 border-b border-white/[0.07] px-3 pb-3 pt-2">
+                            <Avatar
+                              src={user.photoURL}
+                              name={user.displayName}
+                              email={user.email}
+                              size={38}
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-ivory">
+                                {user.displayName || "Member"}
+                              </p>
+                              <p className="truncate text-xs text-mist">
+                                {user.email}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="py-1.5">
+                            {MEMBER_LINKS.map(({ href, label, icon: Icon }) => (
+                              <Link
+                                key={href}
+                                href={href}
+                                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-mist transition-colors hover:bg-white/[0.06] hover:text-ivory"
+                              >
+                                <Icon size={15} className="text-gold-400" />
+                                {label}
+                              </Link>
+                            ))}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="flex w-full items-center gap-2.5 rounded-xl border-t border-white/[0.07] px-3 py-2.5 text-sm text-red-300 transition-colors hover:bg-red-500/10"
+                          >
+                            <LogOut size={15} />
+                            Sign Out
+                          </button>
+                        </motion.div>
+                      </>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden px-3 py-2 text-sm font-medium text-mist transition-colors hover:text-ivory sm:inline-flex"
                 >
-                  <Menu size={18} />
-                </button>
-              </div>
-            </nav>
+                  Sign In
+                </Link>
+                <Link
+                  href="/availableCar"
+                  className="btn-gold hidden !px-4 !py-2.5 text-xs sm:inline-flex"
+                >
+                  Book a Car
+                </Link>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-ivory transition-colors hover:border-gold-400/50 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu size={18} />
+            </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
-      {/* Mobile full-screen menu */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ clipPath: "circle(0% at 92% 6%)" }}
-            animate={{ clipPath: "circle(150% at 92% 6%)" }}
-            exit={{ clipPath: "circle(0% at 92% 6%)" }}
-            transition={{ duration: 0.8, ease: EASE_LUX }}
-            className="fixed inset-0 z-[60] flex flex-col bg-ink-950/98 backdrop-blur-2xl lg:hidden"
-            data-lenis-prevent
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm lg:hidden"
           >
-            <div className="container-lux flex items-center justify-between pt-8">
-              <span className="font-display text-xl tracking-[0.35em]">
-                CAROLA<span className="text-gold-500">.</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10"
-                aria-label="Close menu"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="container-lux flex flex-1 flex-col justify-center gap-2 overflow-y-auto py-10">
-              {NAV_LINKS.map((link, i) => (
-                <motion.div
-                  key={link.href}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.25 + i * 0.06, duration: 0.7, ease: EASE_LUX }}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.35, ease: EASE_LUX }}
+              className="ml-auto flex h-full w-full max-w-sm flex-col border-l border-white/10 bg-ink-950 p-6"
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
+                <span className="font-display text-lg font-bold tracking-[0.26em] text-ivory">
+                  CAROLA
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-ivory"
+                  aria-label="Close menu"
                 >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="mt-6 flex-1 space-y-1 overflow-y-auto">
+                <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-mist">
+                  Navigation
+                </p>
+                {PUBLIC_LINKS.map((link) => (
                   <Link
+                    key={link.href}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "font-display text-5xl transition-colors",
-                      isActive(link.href) ? "text-gold-300" : "text-ivory hover:text-gold-300"
+                      "block rounded-xl px-3 py-3 text-base font-medium transition-colors",
+                      isActive(link.href)
+                        ? "bg-gold-400/10 text-gold-300"
+                        : "text-ivory hover:bg-white/[0.04]"
                     )}
                   >
                     {link.label}
                   </Link>
-                </motion.div>
-              ))}
+                ))}
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="mt-10 border-t border-white/10 pt-8"
-              >
-                {user ? (
-                  <div className="space-y-1">
-                    <div className="mb-5 flex items-center gap-3">
-                      <Avatar
-                        src={user.photoURL}
-                        name={user.displayName}
-                        email={user.email}
-                        size={48}
-                      />
-                      <div>
-                        <p className="font-medium">{user.displayName || "Member"}</p>
-                        <p className="text-sm text-mist">{user.email}</p>
-                      </div>
-                    </div>
-                    {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
+                {user && (
+                  <div className="pt-5">
+                    <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-mist">
+                      Account
+                    </p>
+                    {MEMBER_LINKS.map(({ href, label, icon: Icon }) => (
                       <Link
                         key={href}
                         href={href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-3 py-2.5 text-mist hover:text-ivory"
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
+                          isActive(href)
+                            ? "bg-gold-400/10 text-gold-300"
+                            : "text-mist hover:bg-white/[0.04] hover:text-ivory"
+                        )}
                       >
-                        <Icon size={18} className="text-gold-400" />
+                        <Icon size={16} className="text-gold-400" />
                         {label}
                       </Link>
                     ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-white/[0.07] pt-5">
+                {user ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar
+                        src={user.photoURL}
+                        name={user.displayName}
+                        email={user.email}
+                        size={38}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ivory">
+                          {user.displayName || "Member"}
+                        </p>
+                        <p className="truncate text-xs text-mist">
+                          {user.email}
+                        </p>
+                      </div>
+                    </div>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex items-center gap-3 py-2.5 text-mist hover:text-ivory"
+                      className="rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-red-300"
+                      aria-label="Sign out"
                     >
-                      <LogOut size={18} />
-                      Sign out
+                      <LogOut size={16} />
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <Link href="/login" onClick={() => setMenuOpen(false)} className="btn-outline">
-                      Sign in
+                  <div className="grid grid-cols-2 gap-3">
+                    <Link
+                      href="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="btn-outline"
+                    >
+                      Sign In
                     </Link>
-                    <Link href="/register" onClick={() => setMenuOpen(false)} className="btn-gold">
-                      Become a member
+                    <Link
+                      href="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="btn-gold"
+                    >
+                      Join Now
                     </Link>
                   </div>
                 )}
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -24,10 +24,10 @@ import Spinner from "@/components/ui/Spinner";
 import {
   cn,
   daysBetween,
-  FALLBACK_CAR_IMAGE,
   formatDate,
   formatPrice,
   isCarAvailable,
+  normalizeImageUrl,
   parseFeatures,
 } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
@@ -86,7 +86,9 @@ export default function CarDetailsPage() {
   }
 
   const images =
-    car.images && car.images.length > 0 ? car.images : [FALLBACK_CAR_IMAGE];
+    car.images && car.images.length > 0
+      ? car.images.map((img) => normalizeImageUrl(img))
+      : [normalizeImageUrl(null)];
   const available = isCarAvailable(car);
   const features = parseFeatures(car.features);
   const days = daysBetween(startDate, endDate);
@@ -144,7 +146,7 @@ export default function CarDetailsPage() {
   };
 
   return (
-    <div className="pb-28 pt-32 sm:pt-36">
+    <div className="pb-24 pt-28">
       <div className="container-lux">
         <Link
           href="/availableCar"
@@ -156,7 +158,7 @@ export default function CarDetailsPage() {
         <div className="mt-8 grid gap-10 lg:grid-cols-12">
           {/* Left: Gallery & Specs */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] border border-white/10 bg-ink-900">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/10 bg-ink-900">
               <img
                 src={images[activeImg] || images[0]}
                 alt={car.carModel}
@@ -306,7 +308,7 @@ export default function CarDetailsPage() {
 
           {/* Right: Sticky Reservation Panel */}
           <div className="lg:col-span-5">
-            <div className="glass sticky top-28 rounded-[2rem] p-7 sm:p-8">
+            <div className="glass sticky top-24 rounded-3xl p-7 sm:p-8">
               <div className="flex items-end justify-between border-b border-white/10 pb-6">
                 <div>
                   <span className="text-[11px] uppercase tracking-[0.25em] text-mist">

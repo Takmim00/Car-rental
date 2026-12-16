@@ -1,41 +1,38 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Reveal, SplitWords } from "@/components/motion/Reveal";
 
 export default function CallToAction() {
   return (
-    <section className="relative pb-28 sm:pb-36">
+    <section className="py-16 lg:py-20">
       <div className="container-lux">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] border border-gold-500/20 px-8 py-20 text-center sm:px-16 sm:py-28">
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,169,110,0.25),transparent_60%)]"
-            />
-            <div
-              aria-hidden
-              className="absolute -bottom-32 left-1/2 h-64 w-[700px] -translate-x-1/2 rounded-full bg-gold-500/20 blur-[100px]"
-            />
-            <div className="relative">
-              <span className="eyebrow">Your keys are waiting</span>
-              <h2 className="heading-xl mx-auto mt-6 max-w-4xl !text-5xl sm:!text-7xl">
-                <SplitWords text="Your journey deserves" />{" "}
-                <SplitWords text="more." delay={0.2} wordClassName="text-gold-gradient italic" />
+        <div className="surface-card relative overflow-hidden border-gold-400/25 p-8 sm:p-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold-400/15 blur-[90px]"
+          />
+
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <span className="eyebrow">Ready to drive</span>
+              <h2 className="heading-lg mt-3">
+                Your next vehicle is ready for handover.
               </h2>
-              <p className="mx-auto mt-6 max-w-lg text-mist">
-                Reserve in under a minute. Free delivery on your first booking.
+              <p className="mt-3 text-sm text-mist sm:text-base">
+                Reserve online in seconds or list your own luxury vehicle with
+                verified Carola members.
               </p>
-              <div className="mt-10 flex flex-wrap justify-center gap-3">
-                <Link href="/availableCar" className="btn-gold">
-                  Reserve your car <ArrowRight size={16} />
-                </Link>
-                <Link href="/addCar" className="btn-outline">
-                  List your car
-                </Link>
-              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link href="/availableCar" className="btn-gold">
+                Browse Full Fleet <ArrowRight size={15} />
+              </Link>
+              <Link href="/addCar" className="btn-outline">
+                List Your Car
+              </Link>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

@@ -1,40 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
-const display = Cormorant_Garamond({
+const display = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Manrope({
+const sans = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Carola — Luxury Car Rental",
+    default: "Carola — Luxury Mobility & Supercar Rental",
     template: "%s · Carola",
   },
   description:
-    "Rent the world's most coveted cars. Hand-picked luxury, sports and electric vehicles delivered to your door with 24/7 concierge.",
+    "Curated supercars, luxury SUVs, and executive sedans. Instant booking, doorstep delivery, and 24/7 private concierge.",
   icons: { icon: "/assets/icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070708",
+  themeColor: "#08090C",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
@@ -43,7 +45,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <main className="min-h-screen">{children}</main>
           <Footer />
         </Providers>
-        <div className="grain" aria-hidden />
       </body>
     </html>
   );

@@ -11,7 +11,13 @@ import PrivateRoute from "@/components/PrivateRoute";
 import PageHeader from "@/components/ui/PageHeader";
 import Spinner from "@/components/ui/Spinner";
 import { uploadImages } from "@/lib/cloudinary";
-import { CAR_FEATURES, CAR_TYPES, cn, parseFeatures } from "@/lib/utils";
+import {
+  CAR_FEATURES,
+  CAR_TYPES,
+  cn,
+  normalizeImageUrl,
+  parseFeatures,
+} from "@/lib/utils";
 import type { Car } from "@/types";
 
 function UpdateCarContent() {
@@ -156,7 +162,7 @@ function UpdateCarContent() {
         eyebrow="Owner studio"
         title={
           <>
-            Refine <em className="text-gold-gradient italic">vehicle</em>{" "}
+            Refine <span className="text-gold-gradient">vehicle</span>{" "}
             details.
           </>
         }
@@ -364,7 +370,7 @@ function UpdateCarContent() {
                     className="relative h-28 w-36 overflow-hidden rounded-2xl border border-white/15"
                   >
                     <img
-                      src={url}
+                      src={normalizeImageUrl(url)}
                       alt="Uploaded"
                       className="h-full w-full object-cover"
                     />

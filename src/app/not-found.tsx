@@ -9,7 +9,7 @@ export default function NotFound() {
         className="pointer-events-none absolute top-1/3 h-80 w-[640px] rounded-full bg-gold-500/10 blur-[120px]"
       />
       <span className="eyebrow relative">Route not found</span>
-      <h1 className="relative mt-4 font-display text-[8rem] font-medium leading-none text-gold-gradient sm:text-[11rem]">
+      <h1 className="relative mt-4 font-display text-[7rem] font-extrabold leading-none text-gold-gradient sm:text-[10rem]">
         404
       </h1>
       <p className="relative mt-4 max-w-md text-sm leading-relaxed text-mist sm:text-base">

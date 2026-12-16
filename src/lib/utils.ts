@@ -2,8 +2,7 @@ import type { Car } from "@/types";
 
 export const EASE_LUX = [0.22, 1, 0.36, 1] as const;
 
-export const FALLBACK_CAR_IMAGE =
-  "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80";
+export const FALLBACK_CAR_IMAGE = "/images/hero-porsche.jpg";
 
 export const CAR_TYPES = [
   "Luxury",
@@ -29,6 +28,17 @@ export const CAR_FEATURES = [
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
+}
+
+export function normalizeImageUrl(url?: string | null): string {
+  if (!url || typeof url !== "string" || !url.trim()) {
+    return FALLBACK_CAR_IMAGE;
+  }
+  const trimmed = url.trim();
+  if (trimmed.startsWith("http://res.cloudinary.com")) {
+    return trimmed.replace("http://", "https://");
+  }
+  return trimmed;
 }
 
 export function isCarAvailable(
