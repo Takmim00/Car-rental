@@ -9,6 +9,9 @@ export interface Car {
   description: string;
   images: string[];
   location: string;
+  seats?: number;
+  transmission?: string;
+  fuelType?: string;
   bookingCount: number;
   name?: string | null;
   email?: string | null;
@@ -27,6 +30,8 @@ export interface Booking {
   bookingDate?: string;
   startDate?: string;
   endDate?: string;
+  totalDays?: number;
+  totalPrice?: number;
   image?: string;
   status: "Pending" | "Confirmed" | "Canceled" | string;
 }

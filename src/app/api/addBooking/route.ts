@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";
 import { getBookingsCollection, getCarsCollection } from "@/lib/mongodb";
+import { daysBetween } from "@/lib/utils";
 import type { NewBookingPayload } from "@/types";
 
 export async function POST(request: NextRequest) {
@@ -30,11 +31,27 @@ export async function POST(request: NextRequest) {
 
     const now = new Date();
     const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const startDateIso = bookData.startDate || now.toISOString();
+    const endDateIso = bookData.endDate || tomorrow.toISOString();
+    const computedDays = daysBetween(
+      new Date(startDateIso),
+      new Date(endDateIso)
+    );
+    const totalDays =
+      typeof bookData.totalDays === "number"
+        ? bookData.totalDays
+        : computedDays;
+    const totalPrice =
+      typeof bookData.totalPrice === "number"
+        ? bookData.totalPrice
+        : totalDays * (Number(bookData.dailyRentalPrice) || 0);
 
     const result = await bookingCollections.insertOne({
       ...bookData,
-      startDate: bookData.startDate || now.toISOString(),
-      endDate: bookData.endDate || tomorrow.toISOString(),
+      startDate: startDateIso,
+      endDate: endDateIso,
+      totalDays,
+      totalPrice,
     });
 
     await carCollections.updateOne(

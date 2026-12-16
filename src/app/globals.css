@@ -2,113 +2,279 @@
 @tailwind components;
 @tailwind utilities;
 
-.active {
-  color: #de4848;
-  font-weight: bold;
-  transition: color 0.3s ease-in-out;
-}
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background: #070708;
+    color-scheme: dark;
+  }
 
-@keyframes blob {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
+  body {
+    @apply bg-ink-950 font-sans text-ivory antialiased;
+    text-rendering: optimizeLegibility;
   }
-  25% {
-    transform: translate(-30px, -50px) scale(1.1);
-  }
-  50% {
-    transform: translate(30px, 50px) scale(0.9);
-  }
-  75% {
-    transform: translate(-30px, 50px) scale(1.1);
-  }
-}
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
+  ::selection {
+    @apply bg-gold-500 text-ink-950;
   }
-  50% {
-    transform: translateY(-20px);
-  }
-}
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  ::-webkit-scrollbar {
+    width: 8px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  ::-webkit-scrollbar-track {
+    background: #070708;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #26262d;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #7e6639;
+  }
+
+  select option {
+    background: #121215;
+    color: #f4efe6;
   }
 }
 
-@keyframes fade-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(50px);
+/* ---------- Components ---------- */
+@layer components {
+  .container-lux {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.35em] text-gold-400;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-gold-500/60;
+  }
+
+  .heading-xl {
+    @apply font-display text-[3.2rem] font-medium leading-[0.95] tracking-tight sm:text-7xl lg:text-[6.5rem];
+  }
+  .heading-lg {
+    @apply font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl;
+  }
+  .heading-md {
+    @apply font-display text-3xl font-medium leading-tight sm:text-4xl;
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(
+      100deg,
+      #a88a52 0%,
+      #ebd9b4 35%,
+      #c9a96e 60%,
+      #f3e7cc 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-gold {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide text-ink-950 transition-all duration-500 ease-lux;
+    background: linear-gradient(120deg, #a88a52, #ebd9b4 45%, #c9a96e);
+    background-size: 200% 100%;
+    box-shadow: 0 10px 40px -12px rgba(201, 169, 110, 0.55);
+  }
+  .btn-gold:hover {
+    background-position: 100% 0;
+    box-shadow: 0 16px 50px -10px rgba(201, 169, 110, 0.75);
+    transform: translateY(-2px);
+  }
+  .btn-gold:disabled {
+    @apply cursor-not-allowed opacity-50;
+    transform: none;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-sm font-medium tracking-wide text-ivory transition-all duration-500 ease-lux hover:border-gold-500/70 hover:bg-white/[0.04] hover:text-gold-300;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm text-mist transition-colors hover:bg-white/[0.05] hover:text-ivory;
+  }
+
+  .glass {
+    @apply border border-white/10 bg-ink-900/60 backdrop-blur-2xl;
+  }
+
+  .card-lux {
+    @apply rounded-3xl border border-white/[0.07] bg-gradient-to-b from-white/[0.05] to-white/[0.01];
+  }
+
+  .input-lux {
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-ivory outline-none transition-all duration-300 placeholder:text-mist/60 focus:border-gold-500/60 focus:bg-white/[0.05] focus:shadow-[0_0_0_4px_rgba(201,169,110,0.08)];
+  }
+
+  .label-lux {
+    @apply mb-2 block text-[11px] font-medium uppercase tracking-[0.22em] text-mist;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-mist;
+  }
+
+  .divider-gold {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-gold-500/40 to-transparent;
+  }
+
+  .skeleton {
+    @apply rounded-2xl;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.2s linear infinite;
   }
 }
 
-@keyframes shine {
-  0% {
-    left: -100%;
+/* ---------- Film grain overlay ---------- */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- React Datepicker (dark luxury) ---------- */
+.react-datepicker {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  background: transparent !important;
+  border: none !important;
+  color: #f4efe6 !important;
+  width: 100%;
+}
+.react-datepicker__month-container {
+  width: 100%;
+}
+.react-datepicker__header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.react-datepicker__current-month,
+.react-datepicker__day-name {
+  color: #f4efe6 !important;
+}
+.react-datepicker__current-month {
+  font-family: var(--font-display), serif;
+  font-size: 1.15rem !important;
+  font-weight: 500 !important;
+  margin-bottom: 0.5rem;
+}
+.react-datepicker__day-name {
+  color: #9a968e !important;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.react-datepicker__day-names,
+.react-datepicker__week {
+  display: flex;
+  justify-content: space-between;
+}
+.react-datepicker__day,
+.react-datepicker__day-name {
+  width: 2.3rem !important;
+  line-height: 2.3rem !important;
+  margin: 0.1rem !important;
+}
+.react-datepicker__day {
+  color: #f4efe6 !important;
+  border-radius: 999px !important;
+  transition: background 0.2s;
+}
+.react-datepicker__day:hover {
+  background: rgba(201, 169, 110, 0.18) !important;
+}
+.react-datepicker__day--disabled {
+  color: #3d3d45 !important;
+}
+.react-datepicker__day--in-range,
+.react-datepicker__day--in-selecting-range {
+  background: rgba(201, 169, 110, 0.16) !important;
+  color: #ebd9b4 !important;
+}
+.react-datepicker__day--selected,
+.react-datepicker__day--range-start,
+.react-datepicker__day--range-end,
+.react-datepicker__day--selecting-range-start {
+  background: #c9a96e !important;
+  color: #070708 !important;
+  font-weight: 600;
+}
+.react-datepicker__day--keyboard-selected {
+  background: rgba(201, 169, 110, 0.25) !important;
+}
+.react-datepicker__day--outside-month {
+  color: #4a4a52 !important;
+}
+.react-datepicker__navigation-icon::before {
+  border-color: #c9a96e !important;
+}
+.react-datepicker__input-container input {
+  width: 100%;
+}
+.react-datepicker-popper {
+  z-index: 70 !important;
+}
+.react-datepicker-popper .react-datepicker {
+  background: #121215 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 1rem !important;
+  padding: 0.5rem;
+  width: auto;
+}
+.react-datepicker__triangle {
+  display: none;
+}
+
+/* ---------- SweetAlert theme ---------- */
+.lux-swal {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 1.5rem !important;
+}
+.lux-swal .swal2-title {
+  font-family: var(--font-display), serif;
+  font-weight: 500;
+}
+.lux-swal .swal2-confirm {
+  color: #070708 !important;
+  border-radius: 999px !important;
+  padding: 0.7rem 1.6rem !important;
+  font-weight: 600 !important;
+}
+.lux-swal .swal2-cancel {
+  border-radius: 999px !important;
+  padding: 0.7rem 1.6rem !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
   }
-  100% {
-    left: 200%;
-  }
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-30px);
-  }
-}
-
-.animate-blob {
-  animation: blob 7s infinite;
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: float 6s ease-in-out 1.5s infinite;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.8s ease-out forwards;
-}
-
-.animate-fade-in-right {
-  animation: fade-in-right 1s ease-out forwards;
-}
-
-.animate-shine {
-  animation: shine 2s infinite;
-}
-
-.animate-twinkle {
-  animation: twinkle 3s ease-in-out infinite;
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-.animation-delay-4000 {
-  animation-delay: 4s;
 }
