@@ -13,6 +13,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import PrivateRoute from "@/components/PrivateRoute";
+import BookingTimeline from "@/components/tracking/BookingTimeline";
+import LiveTripMap from "@/components/tracking/LiveTripMap";
 import {
   Badge,
   Button,
@@ -317,6 +319,16 @@ function BookingDetailContent() {
               </div>
             </div>
           </div>
+
+          <BookingTimeline
+            timelineStatus={booking.timelineStatus}
+            statusHistory={booking.statusHistory}
+          />
+
+          <LiveTripMap
+            bookingId={booking._id}
+            timelineStatus={booking.timelineStatus}
+          />
 
           {/* Post-rental Review Section */}
           <div className="border border-hairline bg-surface p-6">
