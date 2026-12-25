@@ -1,10 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ShieldCheck, Star, Zap } from "lucide-react";
+import { ArrowLeft, Lock, Star } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandLogo, SpotlightSurface, ThemeToggle } from "@/components/ui";
+import { BrandLogo, ThemeToggle } from "@/components/ui";
 import { useTheme } from "@/providers/ThemeProvider";
 
 export function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -32,160 +32,181 @@ export function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 interface AuthLayoutShellProps {
   children: ReactNode;
+  mode: "login" | "signup" | "reset";
+  redirectQuery?: string;
   imageSrc: string;
   imageAlt: string;
-  eyebrow: string;
-  headline: ReactNode;
-  subcopy: string;
-  showcaseSide?: "left" | "right";
+  quote: string;
+  quoteAuthor: string;
+  quoteMeta: string;
 }
 
-const TRUST_CHIPS = [
-  { icon: Star, label: "4.98 ★ Verified Fleet" },
-  { icon: Zap, label: "Instant Stripe Settlement" },
-  { icon: ShieldCheck, label: "Free 24h Reschedule" },
-];
-
 /**
- * Full-height split-screen automotive atelier auth shell harmonizing in Day & Nocturne modes.
+ * Clean, distraction-free full-viewport split-card authentication shell
+ * with vivid studio photography, segmented mode switcher, and Day/Nocturne support.
  */
 export default function AuthLayoutShell({
   children,
+  mode,
+  redirectQuery = "",
   imageSrc,
   imageAlt,
-  eyebrow,
-  headline,
-  subcopy,
-  showcaseSide = "left",
+  quote,
+  quoteAuthor,
+  quoteMeta,
 }: AuthLayoutShellProps) {
   const { theme } = useTheme();
   const isLight = theme === "light";
   const prefersReduced = useReducedMotion();
 
-  const showcasePanel = (
+  const loginHref = redirectQuery
+    ? `/login?redirect=${encodeURIComponent(redirectQuery)}`
+    : "/login";
+  const signupHref = redirectQuery
+    ? `/signup?redirect=${encodeURIComponent(redirectQuery)}`
+    : "/signup";
+
+  return (
     <div
-      className={`relative hidden flex-col justify-between overflow-hidden p-10 lg:col-span-6 lg:flex xl:p-12 ${
-        showcaseSide === "left"
-          ? "border-r border-hairline"
-          : "border-l border-hairline"
-      } ${isLight ? "bg-[#ECE8DF] text-[#121418]" : "bg-[#0D0E10] text-[#F4F2EE]"}`}
+      className="relative flex min-h-screen flex-col bg-canvas px-4 py-4 sm:px-6 sm:py-5 lg:px-10"
+      style={{
+        backgroundImage: isLight
+          ? "radial-gradient(60% 45% at 50% 0%, rgba(185,56,32,0.06) 0%, rgba(247,245,240,0) 70%)"
+          : "radial-gradient(60% 45% at 50% 0%, rgba(200,69,45,0.12) 0%, rgba(13,14,16,0) 70%)",
+      }}
     >
-      <img
-        src={imageSrc}
-        alt={imageAlt}
-        className={`absolute inset-0 h-full w-full object-cover ${
-          isLight ? "opacity-35" : "opacity-55"
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 bg-gradient-to-t ${
-          isLight
-            ? "from-[#ECE8DF] via-[#ECE8DF]/72 to-[#ECE8DF]/55"
-            : "from-[#0D0E10] via-[#0D0E10]/55 to-[#0D0E10]/70"
-        }`}
-      />
-
-      <div className="relative z-10 flex items-center justify-between">
-        <Link href="/">
-          <BrandLogo size="lg" />
+      {/* Minimal Single Top Bar */}
+      <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 pb-4">
+        <Link href="/" className="inline-flex items-center">
+          <BrandLogo size="md" />
         </Link>
-        <span
-          className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur-md ${
-            isLight
-              ? "border-[#C9C1B3] bg-white/80 text-[#3F4654]"
-              : "border-white/15 bg-[#121418]/75 text-[#C8CDD6]"
-          }`}
-        >
-          Atelier Concierge
-        </span>
-      </div>
 
-      <div className="relative z-10 max-w-lg">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
-          {eyebrow}
-        </p>
-        <h2 className="mt-3 font-display text-5xl leading-[0.96] xl:text-6xl">
-          {headline}
-        </h2>
-        <p
-          className={`mt-4 max-w-md text-sm leading-relaxed ${
-            isLight ? "text-[#3F4654]" : "text-[#B6BCC7]"
-          }`}
-        >
-          {subcopy}
-        </p>
-
-        <div className="mt-7 flex flex-wrap gap-2.5">
-          {TRUST_CHIPS.map((chip) => {
-            const Icon = chip.icon;
-            return (
-              <div
-                key={chip.label}
-                className={`inline-flex items-center gap-2 border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.1em] backdrop-blur-md ${
-                  isLight
-                    ? "border-[#D5CEC2] bg-white/82 text-[#121418]"
-                    : "border-white/15 bg-[#121418]/80 text-[#E6E9EF]"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 text-ember-text" aria-hidden="true" />
-                <span>{chip.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-
-  const formPanel = (
-    <div className="flex flex-col justify-between bg-canvas p-5 sm:p-8 lg:col-span-6 lg:p-10">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 border border-hairline bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-silver transition-colors hover:border-border-strong hover:text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to Showroom</span>
-        </Link>
-        <ThemeToggle />
-      </div>
-
-      <div className="my-8 flex flex-1 items-center justify-center">
-        <motion.div
-          initial={prefersReduced ? undefined : { opacity: 0, y: 16 }}
-          animate={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md"
-        >
-          <SpotlightSurface
-            size={360}
-            className="studio-panel-top border border-hairline bg-surface p-7 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.22)] sm:p-9"
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-silver transition-colors hover:border-border-strong hover:text-ink"
           >
-            {children}
-          </SpotlightSurface>
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Back to Showroom</span>
+            <span className="sm:hidden">Back</span>
+          </Link>
+          <ThemeToggle className="rounded-xl" />
+        </div>
+      </header>
+
+      {/* Elevated Split-Card Container */}
+      <div className="flex flex-1 items-center justify-center">
+        <motion.div
+          initial={prefersReduced ? undefined : { opacity: 0, y: 18, scale: 0.99 }}
+          animate={prefersReduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className={`grid w-full max-w-[1120px] grid-cols-1 overflow-hidden rounded-2xl border border-hairline bg-surface lg:min-h-[580px] lg:grid-cols-12 ${
+            isLight
+              ? "shadow-[0_28px_80px_-32px_rgba(18,20,24,0.2)]"
+              : "shadow-[0_32px_90px_-30px_rgba(0,0,0,0.85)]"
+          }`}
+        >
+          {/* Left Vivid Studio Visual Column */}
+          <div className="hidden p-3 lg:col-span-5 lg:flex">
+            <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl bg-[#0D0E10]">
+              <img
+                src={imageSrc}
+                alt={imageAlt}
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-90 transition-transform duration-700 hover:scale-[1.02]"
+              />
+              {/* Scrim strictly behind bottom quote so the vehicle stays vivid & sharp */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0E10]/92 via-[#0D0E10]/18 to-[#0D0E10]/35"
+              />
+
+              <div className="relative z-10 p-5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0D0E10]/55 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F2EE] backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E05A42]" />
+                  Private Garage · Dhaka &amp; Chattogram
+                </span>
+              </div>
+
+              <div className="relative z-10 p-5">
+                <div className="rounded-xl border border-white/15 bg-[#0D0E10]/70 p-5 text-[#F4F2EE] backdrop-blur-md">
+                  <div
+                    className="flex items-center gap-1 text-[#E05A42]"
+                    aria-label="5 out of 5 stars"
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className="h-3.5 w-3.5 fill-current"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  <blockquote className="mt-3 font-display text-xl leading-snug text-[#F4F2EE]">
+                    “{quote}”
+                  </blockquote>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/12 pt-3">
+                    <div>
+                      <div className="text-xs font-medium text-[#F4F2EE]">
+                        {quoteAuthor}
+                      </div>
+                      <div className="font-mono text-[10px] text-[#B8BEC9]">
+                        {quoteMeta}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Form Column */}
+          <div className="flex flex-col justify-center px-6 py-7 sm:px-10 sm:py-8 lg:col-span-7 lg:px-14 lg:py-9">
+            <div className="mx-auto w-full max-w-[420px]">
+              {/* Segmented Pill Mode Switcher */}
+              {(mode === "login" || mode === "signup") && (
+                <div
+                  role="tablist"
+                  aria-label="Authentication mode"
+                  className="mb-5 grid grid-cols-2 rounded-xl border border-hairline bg-inset p-1"
+                >
+                  <Link
+                    href={loginHref}
+                    role="tab"
+                    aria-selected={mode === "login"}
+                    className={`rounded-lg py-2 text-center text-xs font-medium transition-all ${
+                      mode === "login"
+                        ? "bg-surface text-ink shadow-sm"
+                        : "text-silver hover:text-ink"
+                    }`}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href={signupHref}
+                    role="tab"
+                    aria-selected={mode === "signup"}
+                    className={`rounded-lg py-2 text-center text-xs font-medium transition-all ${
+                      mode === "signup"
+                        ? "bg-surface text-ink shadow-sm"
+                        : "text-silver hover:text-ink"
+                    }`}
+                  >
+                    Create Account
+                  </Link>
+                </div>
+              )}
+
+              {children}
+            </div>
+          </div>
         </motion.div>
       </div>
 
-      <div className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-        Encrypted Firebase Auth · HTTP-Only Session Cookies
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="mx-auto grid min-h-[calc(100vh-64px)] max-w-[1440px] grid-cols-1 border-x border-hairline lg:grid-cols-12">
-      {showcaseSide === "left" ? (
-        <>
-          {showcasePanel}
-          {formPanel}
-        </>
-      ) : (
-        <>
-          {formPanel}
-          {showcasePanel}
-        </>
-      )}
+      {/* Minimal Security Footer */}
+      <footer className="mx-auto flex w-full max-w-[1120px] items-center justify-center gap-2 pt-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+        <Lock className="h-3 w-3" aria-hidden="true" />
+        <span>Encrypted Firebase Auth · Instant Stripe &amp; Cash Settlement</span>
+      </footer>
     </div>
   );
 }

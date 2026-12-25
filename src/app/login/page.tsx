@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import AuthLayoutShell, { GoogleIcon } from "@/components/auth/AuthLayoutShell";
-import { Button, Input, carolaToast } from "@/components/ui";
+import { carolaToast } from "@/components/ui";
 import { getFriendlyAuthError } from "@/lib/firebase-errors";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -25,9 +25,6 @@ function LoginContent() {
 
   const rawRedirect = searchParams.get("redirect") || searchParams.get("from");
   const redirectTo = getSafeRedirect(rawRedirect);
-  const signupHref = rawRedirect
-    ? `/signup?redirect=${encodeURIComponent(redirectTo)}`
-    : "/signup";
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -66,50 +63,103 @@ function LoginContent() {
 
   return (
     <AuthLayoutShell
+      mode="login"
+      redirectQuery={rawRedirect ? redirectTo : ""}
       imageSrc="/images/studio/gt-coupe-hero.jpg"
       imageAlt="Carola private garage grand tourer"
-      eyebrow="Member Access"
-      headline={
-        <>
-          Return to Your <em className="text-silver">Private Garage.</em>
-        </>
-      }
-      subcopy="Manage upcoming reservations, download PDF invoices, verify driving licences privately, and track active trips in real time."
-      showcaseSide="left"
+      quote="Picked up spotless at the airport lounge in under ten minutes. Zero surprises at checkout."
+      quoteAuthor="Tanvir Rahman"
+      quoteMeta="Aurelia GT Coupé · Gulshan"
     >
-      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ember-text">
-        Sign In
+      <div>
+        <h1 className="font-display text-4xl leading-tight text-ink">
+          Welcome back
+        </h1>
+        <p className="mt-1.5 text-sm text-silver">
+          Sign in to manage reservations, invoices, and saved vehicles.
+        </p>
       </div>
-      <h1 className="mt-2 font-display text-4xl text-ink">Welcome Back</h1>
-      <p className="mt-1.5 text-sm text-silver">
-        Enter your account credentials to continue.
-      </p>
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-        <Input
-          label="Email Address"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="you@domain.com"
-          leftIcon={<Mail className="h-4 w-4" />}
-        />
+      {/* Google-first Primary Social CTA */}
+      <button
+        type="button"
+        onClick={() => void googleLoginHandler()}
+        disabled={googleLoading || isLoading}
+        className="mt-6 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-hairline bg-canvas text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:opacity-60"
+      >
+        {googleLoading ? (
+          <Loader2 className="h-4 w-4 animate-spin text-ember-text" />
+        ) : (
+          <GoogleIcon />
+        )}
+        <span>Continue with Google</span>
+      </button>
 
-        <Input
-          label="Password"
-          name="password"
-          type={showPassword ? "text" : "password"}
-          autoComplete="current-password"
-          required
-          placeholder="Enter password"
-          leftIcon={<Lock className="h-4 w-4" />}
-          rightSlot={
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-hairline" />
+        <span className="text-xs text-muted">or continue with email</span>
+        <div className="h-px flex-1 bg-hairline" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="login-email"
+            className="block text-xs font-medium text-ink"
+          >
+            Email address
+          </label>
+          <div className="relative flex items-center">
+            <Mail
+              className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="you@domain.com"
+              className="h-11 w-full rounded-xl border border-hairline bg-inset pl-10 pr-3.5 text-sm text-ink placeholder:text-muted transition-colors focus:border-ember focus:bg-surface focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-medium text-ink"
+            >
+              Password
+            </label>
+            <Link
+              href="/reset-password"
+              className="text-xs font-medium text-ember-text hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative flex items-center">
+            <Lock
+              className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              id="login-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              placeholder="Enter your password"
+              className="h-11 w-full rounded-xl border border-hairline bg-inset pl-10 pr-10 text-sm text-ink placeholder:text-muted transition-colors focus:border-ember focus:bg-surface focus:outline-none"
+            />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="p-1 text-silver hover:text-ink"
+              className="absolute right-2.5 rounded-lg p-1 text-muted transition-colors hover:text-ink"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -117,56 +167,41 @@ function LoginContent() {
                 <Eye className="h-4 w-4" />
               )}
             </button>
-          }
-        />
-
-        <div className="flex items-center justify-end">
-          <Link
-            href="/reset-password"
-            className="font-mono text-[11px] uppercase tracking-[0.1em] text-ember-text hover:text-ink"
-          >
-            Forgot password?
-          </Link>
+          </div>
         </div>
 
-        <Button
+        <button
           type="submit"
-          fullWidth
-          size="lg"
-          loading={isLoading}
-          rightIcon={<ArrowRight className="h-4 w-4" />}
+          disabled={isLoading || googleLoading}
+          className="cta-shimmer group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ember text-sm font-medium text-white transition-colors hover:bg-ember-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 disabled:opacity-60"
         >
-          Sign In
-        </Button>
+          {isLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Signing in…</span>
+            </>
+          ) : (
+            <>
+              <span>Sign In to Garage</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </>
+          )}
+        </button>
       </form>
 
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-hairline" />
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          Or continue with
-        </span>
-        <div className="h-px flex-1 bg-hairline" />
-      </div>
-
-      <Button
-        variant="secondary"
-        fullWidth
-        size="lg"
-        loading={googleLoading}
-        leftIcon={<GoogleIcon />}
-        onClick={() => void googleLoginHandler()}
-      >
-        Continue with Google
-      </Button>
-
-      <p className="mt-6 text-center text-sm text-silver">
-        New to Carola?{" "}
-        <Link
-          href={signupHref}
-          className="font-medium text-ember-text hover:underline"
-        >
-          Create an account
+      <p className="mt-6 text-center text-xs text-muted">
+        By signing in, you agree to our{" "}
+        <Link href="/terms" className="text-silver underline hover:text-ink">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="text-silver underline hover:text-ink">
+          Privacy Policy
         </Link>
+        .
       </p>
     </AuthLayoutShell>
   );
@@ -174,7 +209,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <LoginContent />
     </Suspense>
   );

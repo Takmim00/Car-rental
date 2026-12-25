@@ -16,15 +16,24 @@ const DASHBOARD_PREFIXES = [
   "/updateCar",
 ];
 
+const AUTH_PREFIXES = ["/login", "/signup", "/register", "/reset-password"];
+
 /**
- * Separates the public editorial storefront chrome from the dedicated Workspace Dashboard shell.
+ * Separates public storefront, full-viewport auth showcase, and dedicated Workspace Dashboard shells.
  */
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
+
+  const isAuth = AUTH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+  if (isAuth) {
+    return <main id="main-content" className="min-h-screen">{children}</main>;
+  }
+
   const isDashboard = DASHBOARD_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-
   if (isDashboard) {
     return <DashboardShell>{children}</DashboardShell>;
   }
