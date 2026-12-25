@@ -40,6 +40,7 @@ import {
 } from "@/components/ui";
 import { formatCurrency, normalizeCarImage, parsePrice } from "@/lib/format";
 import { useAuth } from "@/providers/AuthProvider";
+import { useTheme } from "@/providers/ThemeProvider";
 import type {
   Booking,
   BookingTimelineStatus,
@@ -94,6 +95,8 @@ const TIMELINE_OPTIONS: { label: string; value: BookingTimelineStatus }[] = [
 
 function AdminDashboardContent() {
   const { user, loading: authLoading } = useAuth();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const [tab, setTab] = useState<AdminTab>("overview");
   const [loading, setLoading] = useState(true);
 
@@ -392,8 +395,8 @@ function AdminDashboardContent() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] border-x border-hairline">
-      <div className="border-b border-hairline bg-surface px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="border border-hairline bg-surface p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
@@ -490,7 +493,25 @@ function AdminDashboardContent() {
               <div className="mt-4 h-72">
                 <Bar
                   data={chartData}
-                  options={{ responsive: true, maintainAspectRatio: false }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        labels: { color: isLight ? "#484F5C" : "#A6ABB4" },
+                      },
+                    },
+                    scales: {
+                      x: {
+                        ticks: { color: isLight ? "#484F5C" : "#A6ABB4" },
+                        grid: { color: isLight ? "#DFD9CE" : "#25282E" },
+                      },
+                      y: {
+                        ticks: { color: isLight ? "#484F5C" : "#A6ABB4" },
+                        grid: { color: isLight ? "#DFD9CE" : "#25282E" },
+                      },
+                    },
+                  }}
                 />
               </div>
             </div>

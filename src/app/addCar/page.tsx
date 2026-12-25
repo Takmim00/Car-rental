@@ -13,7 +13,6 @@ import {
   TextareaField,
   carolaToast,
 } from "@/components/ui";
-import { useAuth } from "@/providers/AuthProvider";
 
 const CLOUDINARY_CLOUD_NAME =
   process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dlogratts";
@@ -22,7 +21,6 @@ const CLOUDINARY_UPLOAD_PRESET =
 
 function AddCarContent() {
   const router = useRouter();
-  const { user } = useAuth();
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -66,11 +64,15 @@ function AddCarContent() {
         description: String(formData.get("description") || ""),
         images: uploadedUrls,
         location: String(formData.get("location") || ""),
-        bookingCount: 0,
-        name: user?.displayName ?? null,
-        email: user?.email ?? null,
-        dateAdded: new Date().toISOString(),
-        bookingStatus: "pending",
+        brand: String(formData.get("brand") || "").trim() || undefined,
+        category: String(formData.get("category") || "").trim() || undefined,
+        seats: formData.get("seats") ? Number(formData.get("seats")) : undefined,
+        fuel: String(formData.get("fuel") || "").trim() || undefined,
+        transmission:
+          String(formData.get("transmission") || "").trim() || undefined,
+        powerHp: formData.get("powerHp")
+          ? Number(formData.get("powerHp"))
+          : undefined,
       });
 
       form.reset();
@@ -78,7 +80,10 @@ function AddCarContent() {
       carolaToast.success("Vehicle added to garage");
       router.push("/myCar");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to add car";
+      const serverMsg = axios.isAxiosError<{ message?: string }>(err)
+        ? err.response?.data?.message
+        : undefined;
+      const msg = serverMsg || (err instanceof Error ? err.message : "Failed to add car");
       carolaToast.error(msg);
     } finally {
       setSubmitting(false);
@@ -86,19 +91,19 @@ function AddCarContent() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] border-x border-hairline">
-      <section className="border-b border-hairline px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="border border-hairline bg-surface p-5 sm:p-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
           Garage Intake
         </p>
-        <h1 className="mt-2 font-display text-5xl text-ink">
+        <h1 className="mt-2 font-display text-4xl text-ink sm:text-5xl">
           Add a New Vehicle
         </h1>
       </section>
 
       <form
         onSubmit={handleAddCar}
-        className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-8"
+        className="mt-6 max-w-4xl space-y-6 border border-hairline bg-surface p-5 sm:p-8"
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
@@ -143,6 +148,59 @@ function AddCarContent() {
             name="location"
             required
             placeholder="Gulshan, Dhaka"
+          />
+          <Input
+            label="Brand (Optional)"
+            name="brand"
+            placeholder="e.g. Porsche, BMW, Audi"
+          />
+          <SelectField
+            label="Body Category"
+            name="category"
+            defaultValue="Grand Tourer"
+            options={[
+              { label: "Grand Tourer", value: "Grand Tourer" },
+              { label: "Executive SUV", value: "Executive SUV" },
+              { label: "Sedan", value: "Sedan" },
+              { label: "Chauffeur", value: "Chauffeur" },
+              { label: "Electric", value: "Electric" },
+            ]}
+          />
+          <Input
+            label="Seats (Optional)"
+            name="seats"
+            type="number"
+            min={1}
+            max={16}
+            placeholder="4"
+          />
+          <SelectField
+            label="Fuel Type"
+            name="fuel"
+            defaultValue="Petrol"
+            options={[
+              { label: "Petrol", value: "Petrol" },
+              { label: "Hybrid", value: "Hybrid" },
+              { label: "Electric", value: "Electric" },
+              { label: "Diesel", value: "Diesel" },
+            ]}
+          />
+          <SelectField
+            label="Transmission"
+            name="transmission"
+            defaultValue="Automatic"
+            options={[
+              { label: "Automatic", value: "Automatic" },
+              { label: "Manual", value: "Manual" },
+            ]}
+          />
+          <Input
+            label="Power (HP, Optional)"
+            name="powerHp"
+            type="number"
+            min={50}
+            max={2500}
+            placeholder="450"
           />
         </div>
 

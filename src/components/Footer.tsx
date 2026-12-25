@@ -151,7 +151,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 font-mono text-[11px] text-muted sm:flex-row sm:items-center sm:px-8">
+        {/* Monumental editorial brand signature */}
+        <div
+          aria-hidden="true"
+          className="overflow-hidden border-t border-hairline px-4 pt-6 sm:px-8"
+        >
+          <div className="select-none text-center font-display text-[clamp(4.2rem,17vw,14rem)] leading-[0.82] tracking-[0.04em] text-ink/[0.045]">
+            CAROLA
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-hairline px-6 py-5 font-mono text-[11px] text-muted sm:flex-row sm:items-center sm:px-8">
           <span>
             © {new Date().getFullYear()} CAROLA PRIVATE GARAGE. ALL RIGHTS
             RESERVED.

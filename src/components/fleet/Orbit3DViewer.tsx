@@ -2,6 +2,15 @@
 
 import { Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import {
+  CAR_PAINT_PRESETS,
+  createAutomotiveStudioEnv,
+  createShowroomFloor,
+  disposeObject3D,
+  loadRealisticFerrari,
+  type CarPaintId,
+  type LoadedFerrariCar,
+} from "@/lib/three-car-studio";
 
 interface Orbit3DViewerProps {
   posterSrc: string;
@@ -9,14 +18,21 @@ interface Orbit3DViewerProps {
 }
 
 /**
- * Interactive 360° OrbitControls viewer powered by Three.js + MeshoptDecoder.
+ * Interactive 360° OrbitControls showroom viewer powered by Three.js + Draco ferrari.glb.
  */
 export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const resetRef = useRef<(() => void) | null>(null);
+  const carRef = useRef<LoadedFerrariCar | null>(null);
+  const [paintId, setPaintId] = useState<CarPaintId>("titanium");
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">(
     "loading"
   );
+
+  const handleSelectPaint = (nextId: CarPaintId) => {
+    setPaintId(nextId);
+    carRef.current?.setPaint(nextId);
+  };
 
   useEffect(() => {
     const prefersReduced =
@@ -40,18 +56,9 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
       if (!host || cancelled) return;
 
       try {
-        const [
-          THREE,
-          { GLTFLoader },
-          { MeshoptDecoder },
-          { OrbitControls },
-          { RoomEnvironment },
-        ] = await Promise.all([
+        const [THREE, { OrbitControls }] = await Promise.all([
           import("three"),
-          import("three/examples/jsm/loaders/GLTFLoader.js"),
-          import("three/examples/jsm/libs/meshopt_decoder.module.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
-          import("three/examples/jsm/environments/RoomEnvironment.js"),
         ]);
 
         if (cancelled) return;
@@ -62,87 +69,86 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
         const renderer = new THREE.WebGLRenderer({
           antialias: true,
           alpha: true,
+          powerPreference: "high-performance",
         });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(w, h);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMappingExposure = 1.12;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
         host.innerHTML = "";
         host.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-        scene.environment = envTex;
+        const studioEnv = createAutomotiveStudioEnv(THREE, renderer);
+        scene.environment = studioEnv.envMap;
 
-        const camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
-        camera.position.set(3.6, 1.4, 4.4);
+        const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+        camera.position.set(3.4, 1.35, 4.45);
 
-        const key = new THREE.DirectionalLight(0xffffff, 2.1);
+        const ambient = new THREE.AmbientLight(0xf4f2ee, 0.28);
+        scene.add(ambient);
+
+        const key = new THREE.DirectionalLight(0xfffaf2, 1.9);
         key.position.set(3, 6, 4);
         scene.add(key);
+
+        const fill = new THREE.DirectionalLight(0xc8d8ff, 0.7);
+        fill.position.set(-4.5, 2.5, 2.5);
+        scene.add(fill);
 
         const rim = new THREE.DirectionalLight(0xc8452d, 0.75);
         rim.position.set(-4, 2, -4);
         scene.add(rim);
 
+        const floor = createShowroomFloor(THREE);
+        scene.add(floor);
+
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.enablePan = false;
-        controls.minDistance = 2.8;
-        controls.maxDistance = 7.2;
+        controls.minDistance = 2.9;
+        controls.maxDistance = 7.4;
         controls.maxPolarAngle = Math.PI / 2 - 0.04;
-        controls.target.set(0, 0.45, 0);
+        controls.target.set(0, 0.48, 0);
 
         resetRef.current = () => {
-          camera.position.set(3.6, 1.4, 4.4);
-          controls.target.set(0, 0.45, 0);
+          camera.position.set(3.4, 1.35, 4.45);
+          controls.target.set(0, 0.48, 0);
           controls.update();
         };
 
-        const loader = new GLTFLoader();
-        loader.setMeshoptDecoder(MeshoptDecoder);
+        const loadedCar = await loadRealisticFerrari(THREE, {
+          paintId: "titanium",
+        });
+
+        if (cancelled) {
+          loadedCar.dispose();
+          disposeObject3D(floor);
+          studioEnv.dispose();
+          controls.dispose();
+          renderer.dispose();
+          return;
+        }
+
+        const box = new THREE.Box3().setFromObject(loadedCar.carGroup);
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 3.9 / maxDim;
+        loadedCar.carGroup.scale.setScalar(scale);
+
+        carRef.current = loadedCar;
+        scene.add(loadedCar.carGroup);
+        setStatus("ready");
 
         let rafId = 0;
-
-        loader.load(
-          "/models/car-concept.glb",
-          (gltf) => {
-            if (cancelled) return;
-            const model = gltf.scene;
-            model.traverse((node) => {
-              if (/logo|khronos|commerce|badge|plate|license/i.test(node.name)) {
-                node.visible = false;
-              }
-            });
-
-            const box = new THREE.Box3().setFromObject(model);
-            const size = box.getSize(new THREE.Vector3());
-            const center = box.getCenter(new THREE.Vector3());
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const scale = 3.6 / maxDim;
-            model.scale.setScalar(scale);
-            model.position.set(
-              -center.x * scale,
-              -box.min.y * scale,
-              -center.z * scale
-            );
-            scene.add(model);
-            setStatus("ready");
-
-            const animate = () => {
-              if (cancelled) return;
-              controls.update();
-              renderer.render(scene, camera);
-              rafId = window.requestAnimationFrame(animate);
-            };
-            animate();
-          },
-          undefined,
-          () => {
-            if (!cancelled) setStatus("fallback");
-          }
-        );
+        const animate = () => {
+          if (cancelled) return;
+          controls.update();
+          renderer.render(scene, camera);
+          rafId = window.requestAnimationFrame(animate);
+        };
+        animate();
 
         const onResize = () => {
           if (!host) return;
@@ -158,8 +164,10 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
           window.cancelAnimationFrame(rafId);
           window.removeEventListener("resize", onResize);
           controls.dispose();
-          pmrem.dispose();
-          envTex.dispose();
+          carRef.current = null;
+          loadedCar.dispose();
+          disposeObject3D(floor);
+          studioEnv.dispose();
           renderer.dispose();
           host.innerHTML = "";
         };
@@ -188,8 +196,8 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
 
       <div ref={hostRef} className="relative z-10 h-full w-full" />
 
-      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex items-center justify-between">
-        <span className="border border-[#25282E] bg-[#15171A]/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A6ABB4]">
+      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-wrap items-center justify-between gap-2">
+        <span className="border border-[#2A2E37] bg-[#121418]/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C8CDD6] backdrop-blur-md">
           {status === "loading" ? (
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -203,14 +211,42 @@ export default function Orbit3DViewer({ posterSrc, alt }: Orbit3DViewerProps) {
         </span>
 
         {status === "ready" && (
-          <button
-            type="button"
-            onClick={() => resetRef.current?.()}
-            className="pointer-events-auto inline-flex items-center gap-1.5 border border-[#25282E] bg-[#15171A] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4F2EE] hover:border-ember"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            <span>Reset Camera</span>
-          </button>
+          <div className="pointer-events-auto flex items-center gap-2">
+            <div
+              role="group"
+              aria-label="Vehicle paint finish"
+              className="inline-flex items-center gap-1.5 border border-[#2A2E37] bg-[#121418]/90 px-2.5 py-1.5 backdrop-blur-md"
+            >
+              {CAR_PAINT_PRESETS.map((preset) => {
+                const selected = paintId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleSelectPaint(preset.id)}
+                    title={preset.label}
+                    aria-label={`${preset.label} paint finish`}
+                    aria-pressed={selected}
+                    className={`h-3.5 w-3.5 rounded-full border transition-transform hover:scale-110 ${
+                      selected
+                        ? "scale-110 border-[#F4F2EE] ring-1 ring-ember ring-offset-1 ring-offset-[#121418]"
+                        : "border-white/25"
+                    }`}
+                    style={{ backgroundColor: preset.swatch }}
+                  />
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => resetRef.current?.()}
+              className="inline-flex items-center gap-1.5 border border-[#2A2E37] bg-[#121418]/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4F2EE] backdrop-blur-md transition-colors hover:border-ember"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Reset Camera</span>
+            </button>
+          </div>
         )}
       </div>
     </div>

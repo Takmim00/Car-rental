@@ -3,6 +3,10 @@ import { requireAuth } from "@/lib/auth";
 import { parsePrice } from "@/lib/format";
 import { getCarsCollection } from "@/lib/mongodb";
 
+function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(request: NextRequest) {
   const { session, errorResponse } = await requireAuth();
   if (errorResponse) return errorResponse;
@@ -16,11 +20,15 @@ export async function GET(request: NextRequest) {
     const targetEmail =
       session.role === "admin" && requestedEmail
         ? requestedEmail
-        : session.email;
+        : session.email.toLowerCase();
 
-    const query = {
-      $or: [{ email: targetEmail }, { ownerUid: session.uid }],
-    };
+    const emailRegex = new RegExp(`^${escapeRegex(targetEmail)}$`, "i");
+    const query =
+      session.role === "admin" && requestedEmail
+        ? { email: { $regex: emailRegex } }
+        : {
+            $or: [{ email: { $regex: emailRegex } }, { ownerUid: session.uid }],
+          };
 
     const sortOptions: Record<string, 1 | -1> = {};
     if (sortBy === "dateAdded") {

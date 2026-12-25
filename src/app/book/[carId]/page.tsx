@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import StripeConciergeCheckout from "@/components/booking/StripeConciergeCheckout";
 import {
   Badge,
   Button,
@@ -115,8 +116,17 @@ function BookCarContent() {
   const [flightNumber, setFlightNumber] = useState("");
   const [notes, setNotes] = useState("");
 
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "stripe">("cash");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "stripe">("stripe");
   const [termsAccepted, setTermsAccepted] = useState(true);
+  const [createdBooking, setCreatedBooking] = useState<{
+    _id: string;
+    bookingCode: string;
+  } | null>(null);
+  const [intentState, setIntentState] = useState<{
+    clientSecret: string;
+    paymentIntentId: string;
+    amount: number;
+  } | null>(null);
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -289,9 +299,11 @@ function BookCarContent() {
 
     setSubmitting(true);
     try {
-      const { data } = await axios.post<{ booking: { _id: string; bookingCode: string } }>(
-        "/api/bookings",
-        {
+      let activeBooking = createdBooking;
+      if (!activeBooking) {
+        const { data } = await axios.post<{
+          booking: { _id: string; bookingCode: string };
+        }>("/api/bookings", {
           carId: car._id,
           pickupAt: pickupAtIso,
           returnAt: returnAtIso,
@@ -307,26 +319,38 @@ function BookCarContent() {
             flightNumber: flightNumber.trim() || undefined,
             notes: notes.trim() || undefined,
           },
-        }
-      );
+        });
+        activeBooking = data.booking;
+        setCreatedBooking(activeBooking);
+      }
 
-      const bookingId = data.booking._id;
+      const bookingId = activeBooking._id;
 
       if (paymentMethod === "stripe") {
         try {
-          const sessionRes = await axios.post<{ url: string }>(
-            "/api/payments/create-session",
-            { bookingId }
-          );
-          if (sessionRes.data?.url) {
-            window.location.href = sessionRes.data.url;
+          const intentRes = await axios.post<{
+            clientSecret: string;
+            paymentIntentId: string;
+            amount: number;
+          }>("/api/payments/create-intent", { bookingId });
+
+          if (intentRes.data?.clientSecret) {
+            setIntentState({
+              clientSecret: intentRes.data.clientSecret,
+              paymentIntentId: intentRes.data.paymentIntentId,
+              amount: intentRes.data.amount,
+            });
+            carolaToast.success(
+              `Reservation ${activeBooking.bookingCode} locked — complete payment below`
+            );
             return;
           }
         } catch (stripeErr) {
           const errAxios = stripeErr as AxiosError<{ code?: string }>;
           if (errAxios.response?.status === 503) {
             carolaToast.info("Stripe keys not configured — reservation saved", {
-              description: "Complete settlement with Cash on Pickup or add Stripe keys.",
+              description:
+                "Complete settlement with Cash on Pickup or add Stripe keys.",
             });
             router.push(`/booking/${bookingId}/confirmation?stripeUnavailable=1`);
             return;
@@ -335,7 +359,9 @@ function BookCarContent() {
         }
       }
 
-      carolaToast.success(`Reservation ${data.booking.bookingCode} confirmed`);
+      carolaToast.success(
+        `Reservation ${activeBooking.bookingCode} confirmed`
+      );
       router.push(`/booking/${bookingId}/confirmation`);
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
@@ -581,10 +607,34 @@ function BookCarContent() {
                     <span>Apply</span>
                   </Button>
                 </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                    Quick apply:
+                  </span>
+                  {["NOCTURNE10", "WEEKEND15", "ATELIER10", "CHAUFFEUR20"].map(
+                    (code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => {
+                          setCouponInput(code);
+                          setAppliedCoupon(code);
+                        }}
+                        className={`border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] transition-colors ${
+                          appliedCoupon === code
+                            ? "border-ember bg-ember-subtle text-ember-text"
+                            : "border-hairline bg-surface text-silver hover:border-border-strong hover:text-ink"
+                        }`}
+                      >
+                        {code}
+                      </button>
+                    )
+                  )}
+                </div>
                 {quote?.couponMessage && (
                   <p
                     className={`mt-2 font-mono text-xs ${
-                      quote.couponValid ? "text-emerald-400" : "text-ember-text"
+                      quote.couponValid ? "text-status-success" : "text-ember-text"
                     }`}
                   >
                     {quote.couponMessage}
@@ -678,65 +728,85 @@ function BookCarContent() {
                 </h1>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod("cash")}
-                  className={`border p-5 text-left transition-colors ${
-                    paymentMethod === "cash"
-                      ? "border-ember bg-surface"
-                      : "border-hairline bg-canvas hover:border-border-strong"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <Banknote className="h-5 w-5 text-ember-text" aria-hidden="true" />
-                    <Badge variant="available">Instant Confirm</Badge>
-                  </div>
-                  <div className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-ink">
-                    Cash / Card at Pickup Hub
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-silver">
-                    Confirm dates immediately with zero online prepayment. Settle full balance upon vehicle inspection.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod("stripe")}
-                  className={`border p-5 text-left transition-colors ${
-                    paymentMethod === "stripe"
-                      ? "border-ember bg-surface"
-                      : "border-hairline bg-canvas hover:border-border-strong"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <CreditCard className="h-5 w-5 text-ember-text" aria-hidden="true" />
-                    <Badge variant="neutral">Stripe Verified</Badge>
-                  </div>
-                  <div className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-ink">
-                    Pay Online via Stripe
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-silver">
-                    Encrypted card checkout verified server-side. Receipt and confirmed dispatch issued immediately.
-                  </p>
-                </button>
-              </div>
-
-              <label className="flex cursor-pointer items-start gap-3 border border-hairline bg-surface p-4 text-xs leading-relaxed text-silver">
-                <input
-                  type="checkbox"
-                  checked={termsAccepted}
-                  onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#C8452D]"
+              {intentState && createdBooking ? (
+                <StripeConciergeCheckout
+                  bookingId={createdBooking._id}
+                  bookingCode={createdBooking.bookingCode}
+                  carModel={car.carModel}
+                  driverName={fullName.trim() || user?.displayName || user?.email || "Member"}
+                  dateLabel={`${dateRange.pickupDate ? format(dateRange.pickupDate, "MMM d") : ""} → ${dateRange.returnDate ? format(dateRange.returnDate, "MMM d, yyyy") : ""} · ${pickupLocation}`}
+                  amountUsd={intentState.amount}
+                  clientSecret={intentState.clientSecret}
+                  paymentIntentId={intentState.paymentIntentId}
+                  onSuccess={(piId) => {
+                    router.push(
+                      `/booking/${createdBooking._id}/confirmation?payment_intent=${encodeURIComponent(piId)}`
+                    );
+                  }}
                 />
-                <span>
-                  I agree to Carola&apos;s{" "}
-                  <Link href="/terms" className="text-ink underline">
-                    Rental Terms
-                  </Link>{" "}
-                  including free cancellation/reschedule up to 24 hours before pickup and server-verified pricing.
-                </span>
-              </label>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("cash")}
+                      className={`border p-5 text-left transition-colors ${
+                        paymentMethod === "cash"
+                          ? "border-ember bg-surface"
+                          : "border-hairline bg-canvas hover:border-border-strong"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <Banknote className="h-5 w-5 text-ember-text" aria-hidden="true" />
+                        <Badge variant="available">Instant Confirm</Badge>
+                      </div>
+                      <div className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-ink">
+                        Cash / Card at Pickup Hub
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-silver">
+                        Confirm dates immediately with zero online prepayment. Settle full balance upon vehicle inspection.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("stripe")}
+                      className={`border p-5 text-left transition-colors ${
+                        paymentMethod === "stripe"
+                          ? "border-ember bg-surface"
+                          : "border-hairline bg-canvas hover:border-border-strong"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <CreditCard className="h-5 w-5 text-ember-text" aria-hidden="true" />
+                        <Badge variant="ember">Custom Concierge</Badge>
+                      </div>
+                      <div className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-ink">
+                        Pay Online via Stripe
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-silver">
+                        Seamless in-app encrypted card checkout with your Carola Digital Concierge Pass.
+                      </p>
+                    </button>
+                  </div>
+
+                  <label className="flex cursor-pointer items-start gap-3 border border-hairline bg-surface p-4 text-xs leading-relaxed text-silver">
+                    <input
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(e) => setTermsAccepted(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                    />
+                    <span>
+                      I agree to Carola&apos;s{" "}
+                      <Link href="/terms" className="text-ink underline">
+                        Rental Terms
+                      </Link>{" "}
+                      including free cancellation/reschedule up to 24 hours before pickup and server-verified pricing.
+                    </span>
+                  </label>
+                </>
+              )}
             </div>
           )}
 
@@ -769,7 +839,7 @@ function BookCarContent() {
                 </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-            ) : (
+            ) : !intentState ? (
               <Button
                 type="button"
                 variant="primary"
@@ -779,12 +849,12 @@ function BookCarContent() {
               >
                 <span>
                   {paymentMethod === "stripe"
-                    ? "Proceed to Stripe Checkout"
+                    ? "Unlock Secure Card Payment"
                     : "Confirm Reservation"}
                 </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -792,7 +862,7 @@ function BookCarContent() {
         <aside className="bg-surface p-6 sm:p-10 lg:col-span-5">
           <div className="sticky top-24 border border-hairline bg-canvas p-6">
             <div className="flex items-center gap-4 border-b border-hairline pb-5">
-              <div className="h-20 w-28 shrink-0 overflow-hidden bg-[#090A0C]">
+              <div className="h-20 w-28 shrink-0 overflow-hidden bg-inset">
                 <img
                   src={normalizeCarImage(car.images?.[0])}
                   alt={car.carModel}

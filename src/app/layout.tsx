@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
-import Footer from "@/components/Footer";
-import MobileBookingBar from "@/components/MobileBookingBar";
-import Navbar from "@/components/Navbar";
+import AppShell from "@/components/AppShell";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
@@ -46,7 +44,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
       suppressHydrationWarning
       className={`${instrumentSerif.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
@@ -61,12 +58,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Providers>
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <MobileBookingBar />
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

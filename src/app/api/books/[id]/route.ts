@@ -28,8 +28,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     }
 
     const bookingCollections = await getBookingsCollection();
+    const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const result = await bookingCollections
-      .find({ userEmail: email })
+      .find({ userEmail: { $regex: new RegExp(`^${escapedEmail}$`, "i") } })
       .sort({ _id: -1 })
       .toArray();
 

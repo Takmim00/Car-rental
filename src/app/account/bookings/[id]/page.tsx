@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import PrivateRoute from "@/components/PrivateRoute";
+import StripeConciergeCheckout from "@/components/booking/StripeConciergeCheckout";
 import BookingTimeline from "@/components/tracking/BookingTimeline";
 import LiveTripMap from "@/components/tracking/LiveTripMap";
 import {
@@ -43,6 +44,13 @@ function BookingDetailContent() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [stripeModalOpen, setStripeModalOpen] = useState(false);
+  const [stripeLoading, setStripeLoading] = useState(false);
+  const [stripeIntent, setStripeIntent] = useState<{
+    clientSecret: string;
+    paymentIntentId: string;
+    amount: number;
+  } | null>(null);
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [newRange, setNewRange] = useState<DateRangeValue>({
@@ -149,17 +157,24 @@ function BookingDetailContent() {
 
   const handleRetryStripe = async () => {
     if (!booking) return;
+    setStripeLoading(true);
     try {
-      const { data } = await axios.post<{ url: string }>(
-        "/api/payments/create-session",
-        { bookingId: booking._id }
-      );
-      if (data.url) window.location.href = data.url;
+      const { data } = await axios.post<{
+        clientSecret: string;
+        paymentIntentId: string;
+        amount: number;
+      }>("/api/payments/create-intent", { bookingId: booking._id });
+      if (data.clientSecret) {
+        setStripeIntent(data);
+        setStripeModalOpen(true);
+      }
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
       carolaToast.error(
         axiosErr.response?.data?.message || "Stripe checkout unavailable"
       );
+    } finally {
+      setStripeLoading(false);
     }
   };
 
@@ -240,6 +255,7 @@ function BookingDetailContent() {
               <Button
                 type="button"
                 variant="primary"
+                loading={stripeLoading}
                 onClick={() => void handleRetryStripe()}
               >
                 Complete Stripe Payment
@@ -252,7 +268,7 @@ function BookingDetailContent() {
         <div className="space-y-6 lg:col-span-7">
           <div className="border border-hairline bg-surface p-6">
             <div className="flex items-center gap-4">
-              <div className="h-20 w-32 shrink-0 overflow-hidden bg-[#090A0C]">
+              <div className="h-20 w-32 shrink-0 overflow-hidden bg-inset">
                 <img
                   src={normalizeCarImage(booking.image)}
                   alt={booking.carModel}
@@ -474,6 +490,29 @@ function BookingDetailContent() {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        open={stripeModalOpen}
+        onClose={() => setStripeModalOpen(false)}
+        title="Carola Secure Payment Concierge"
+      >
+        {stripeIntent && (
+          <StripeConciergeCheckout
+            bookingId={booking._id}
+            bookingCode={code}
+            carModel={booking.carModel}
+            driverName={booking.driverDetails?.fullName || booking.userEmail}
+            dateLabel={`${booking.pickupLocation || "Dhaka Hub"} · ${timeline.toUpperCase()}`}
+            amountUsd={stripeIntent.amount}
+            clientSecret={stripeIntent.clientSecret}
+            paymentIntentId={stripeIntent.paymentIntentId}
+            onSuccess={() => {
+              setStripeModalOpen(false);
+              void loadBooking();
+            }}
+          />
+        )}
       </Modal>
     </div>
   );

@@ -11,6 +11,7 @@ import {
   signInWithPopup,
   signOut,
   updateProfile,
+  type User as FirebaseUser,
   type UserCredential,
 } from "firebase/auth";
 import {
@@ -55,19 +56,67 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const createNewUser = (email: string, password: string) => {
+  const syncJwtSession = useCallback(async (firebaseUser: FirebaseUser) => {
+    if (!firebaseUser.email) {
+      setUser(null);
+      return;
+    }
+
+    const idToken = await firebaseUser.getIdToken();
+    const { data } = await axios.post<{
+      success: boolean;
+      user?: AppUser;
+    }>("/api/jwt", { idToken }, { withCredentials: true });
+
+    const mergedUser: AppUser = {
+      uid: firebaseUser.uid,
+      email: firebaseUser.email,
+      displayName: data.user?.displayName ?? firebaseUser.displayName ?? null,
+      photoURL: data.user?.photoURL ?? firebaseUser.photoURL ?? null,
+      role: data.user?.role ?? "customer",
+      phone: data.user?.phone ?? "",
+      savedCarIds: data.user?.savedCarIds ?? [],
+    };
+    setUser(mergedUser);
+  }, []);
+
+  const createNewUser = async (email: string, password: string) => {
     setLoading(true);
-    return createUserWithEmailAndPassword(auth, email, password);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await syncJwtSession(cred.user);
+      return cred;
+    } catch (err) {
+      setLoading(false);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const userLogin = (email: string, password: string) => {
+  const userLogin = async (email: string, password: string) => {
     setLoading(true);
-    return signInWithEmailAndPassword(auth, email, password);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      await syncJwtSession(cred.user);
+      return cred;
+    } catch (err) {
+      setLoading(false);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const logout = () => {
+  const logout = async () => {
     setLoading(true);
-    return signOut(auth);
+    try {
+      await signOut(auth);
+      await axios.get("/api/logout", { withCredentials: true });
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const refreshProfile = useCallback(async () => {
@@ -93,23 +142,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       try {
         if (currentUser?.email) {
-          const idToken = await currentUser.getIdToken();
-          const { data } = await axios.post<{
-            success: boolean;
-            user?: AppUser;
-          }>("/api/jwt", { idToken }, { withCredentials: true });
-
-          const mergedUser: AppUser = {
-            uid: currentUser.uid,
-            email: currentUser.email,
-            displayName:
-              data.user?.displayName ?? currentUser.displayName ?? null,
-            photoURL: data.user?.photoURL ?? currentUser.photoURL ?? null,
-            role: data.user?.role ?? "customer",
-            phone: data.user?.phone ?? "",
-            savedCarIds: data.user?.savedCarIds ?? [],
-          };
-          setUser(mergedUser);
+          await syncJwtSession(currentUser);
         } else {
           setUser(null);
           await axios.get("/api/logout", { withCredentials: true });
@@ -134,10 +167,24 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [syncJwtSession]);
 
-  const handleGoogleLogin = () => {
-    return signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    try {
+      const cred = await signInWithPopup(
+        auth,
+        googleProvider,
+        browserPopupRedirectResolver
+      );
+      await syncJwtSession(cred.user);
+      return cred;
+    } catch (err) {
+      setLoading(false);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const updateUserProfile = async (name: string, photo: string) => {
@@ -146,6 +193,8 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
       displayName: name,
       photoURL: photo,
     });
+    await auth.currentUser.getIdToken(true);
+    await syncJwtSession(auth.currentUser);
   };
 
   const resetPassword = (email: string) => {

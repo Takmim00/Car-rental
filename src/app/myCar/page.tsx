@@ -158,8 +158,8 @@ function MyCarContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1440px] border-x border-hairline">
-      <section className="border-b border-hairline px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="border border-hairline bg-surface p-5 sm:p-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
           Fleet Console
         </p>

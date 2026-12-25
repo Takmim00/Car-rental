@@ -41,6 +41,14 @@ export default function Navbar() {
   const [indexOpen, setIndexOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!user?.email) {
@@ -66,7 +74,13 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+      <header
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ${
+          scrolled
+            ? "border-border-strong/70 bg-canvas/90 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.65)] backdrop-blur-md"
+            : "border-hairline bg-canvas/85 backdrop-blur-sm"
+        }`}
+      >
         <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center border-x border-hairline px-4 sm:px-8">
           {/* Left Slot: Index Trigger & Desktop Nav */}
           <div className="flex items-center gap-6">
@@ -88,10 +102,10 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`font-sans text-xs uppercase tracking-[0.12em] transition-colors ${
+                  className={`relative py-1 font-sans text-xs uppercase tracking-[0.12em] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-ember after:transition-transform after:duration-200 ${
                     isActive(link.href)
-                      ? "font-semibold text-ember-text"
-                      : "text-silver hover:text-ink"
+                      ? "font-semibold text-ember-text after:scale-x-100"
+                      : "text-silver after:scale-x-0 hover:text-ink hover:after:scale-x-100"
                   }`}
                 >
                   {link.label}
@@ -108,6 +122,16 @@ export default function Navbar() {
           {/* Right Slot: Theme Toggle, Notifications, Auth & Persistent Reserve CTA */}
           <div className="flex items-center justify-end gap-2.5 sm:gap-3">
             <ThemeToggle className="hidden xl:inline-flex" />
+
+            {user && (
+              <Link
+                href={user.role === "admin" ? "/admin" : "/account"}
+                className="hidden items-center gap-1.5 border border-hairline bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-silver transition-colors hover:border-border-strong hover:text-ink lg:inline-flex"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5 text-ember-text" aria-hidden="true" />
+                <span>Dashboard</span>
+              </Link>
+            )}
 
             {user && (
               <Link

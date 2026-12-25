@@ -30,6 +30,7 @@ import {
 } from "@/components/ui";
 import { formatCurrency, normalizeCarImage, parsePrice } from "@/lib/format";
 import { useAuth } from "@/providers/AuthProvider";
+import { useTheme } from "@/providers/ThemeProvider";
 import type { Booking } from "@/types";
 
 ChartJS.register(
@@ -63,6 +64,8 @@ function formatDateRange(book: Booking): string {
 
 function MyBookingContent() {
   const { user } = useAuth();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [modifyTarget, setModifyTarget] = useState<Booking | null>(null);
@@ -272,17 +275,31 @@ function MyBookingContent() {
   const chartOptions: ChartOptions<"bar"> = {
     responsive: true,
     plugins: {
-      legend: { position: "top" },
+      legend: {
+        position: "top",
+        labels: { color: isLight ? "#484F5C" : "#A6ABB4" },
+      },
       title: {
         display: true,
         text: "Reservation Spend Overview (USD)",
+        color: isLight ? "#121418" : "#F4F2EE",
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: isLight ? "#484F5C" : "#A6ABB4" },
+        grid: { color: isLight ? "#DFD9CE" : "#25282E" },
+      },
+      y: {
+        ticks: { color: isLight ? "#484F5C" : "#A6ABB4" },
+        grid: { color: isLight ? "#DFD9CE" : "#25282E" },
       },
     },
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] border-x border-hairline">
-      <section className="border-b border-hairline px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="border border-hairline bg-surface p-5 sm:p-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ember-text">
           Customer Ledger
         </p>

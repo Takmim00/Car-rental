@@ -23,6 +23,7 @@ function ConfirmationContent() {
   const searchParams = useSearchParams();
   const bookingId = params?.id;
   const sessionId = searchParams.get("session_id");
+  const paymentIntentParam = searchParams.get("payment_intent");
   const paymentParam = searchParams.get("payment");
   const stripeUnavailable = searchParams.get("stripeUnavailable") === "1";
 
@@ -34,10 +35,12 @@ function ConfirmationContent() {
   const loadAndVerify = useCallback(async () => {
     if (!bookingId) return;
     try {
-      if (sessionId) {
+      if (sessionId || paymentIntentParam) {
         setVerifying(true);
         await axios.get(`/api/payments/verify`, {
-          params: { bookingId, session_id: sessionId },
+          params: paymentIntentParam
+            ? { bookingId, payment_intent: paymentIntentParam }
+            : { bookingId, session_id: sessionId },
         });
       }
       const { data } = await axios.get<{ booking: Booking }>(
@@ -51,7 +54,7 @@ function ConfirmationContent() {
       setLoading(false);
       setVerifying(false);
     }
-  }, [bookingId, sessionId]);
+  }, [bookingId, sessionId, paymentIntentParam]);
 
   useEffect(() => {
     void loadAndVerify();
@@ -90,7 +93,7 @@ function ConfirmationContent() {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <CheckCircle2
-                className="h-5 w-5 text-emerald-400"
+                className="h-5 w-5 text-status-success"
                 aria-hidden="true"
               />
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-silver">
@@ -133,9 +136,9 @@ function ConfirmationContent() {
         </div>
 
         {(stripeUnavailable || isCancelledPayment) && (
-          <div className="mt-6 flex items-start gap-3 border border-amber-500/40 bg-canvas p-4 text-xs text-silver">
+          <div className="mt-6 flex items-start gap-3 border border-status-warning/40 bg-canvas p-4 text-xs text-silver">
             <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
+              className="mt-0.5 h-4 w-4 shrink-0 text-status-warning"
               aria-hidden="true"
             />
             <div>
@@ -242,7 +245,7 @@ function ConfirmationContent() {
                     </div>
                   )}
                   {booking.pricing.discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-400">
+                    <div className="flex justify-between text-status-success">
                       <span>Promo ({booking.pricing.discountCode})</span>
                       <span className="font-mono">
                         -

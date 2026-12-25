@@ -280,7 +280,7 @@ export default function FleetCatalog() {
       {/* Primary Filter Bar */}
       <section className="border-b border-hairline bg-surface px-4 py-5 sm:px-8">
         <div className="grid grid-cols-1 items-end gap-3 lg:grid-cols-12">
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <Input
               label="Search Model, Brand or Hub"
               value={search}
@@ -330,19 +330,34 @@ export default function FleetCatalog() {
             />
           </div>
 
-          <div className="flex items-end justify-between gap-2 lg:col-span-3 lg:justify-end">
-            <Button
-              variant="outline"
-              size="md"
-              leftIcon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-              onClick={() => setFiltersOpen(true)}
-            >
-              All Filters
-            </Button>
+          <div className="hidden lg:col-span-2 lg:block">
+            <SelectField
+              label="Sort"
+              value={sortValue}
+              options={SORT_OPTIONS}
+              onChange={(e) => {
+                setSortValue(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
 
-            <div className="hidden w-40 xl:block">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3">
+          <Button
+            variant="outline"
+            size="md"
+            className="whitespace-nowrap"
+            leftIcon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+            onClick={() => setFiltersOpen(true)}
+          >
+            All Filters
+          </Button>
+
+          <div className="flex items-center gap-2">
+            <div className="w-44 lg:hidden">
               <SelectField
-                label="Sort"
+                aria-label="Sort vehicles"
                 value={sortValue}
                 options={SORT_OPTIONS}
                 onChange={(e) => {
@@ -355,7 +370,7 @@ export default function FleetCatalog() {
             <div
               role="group"
               aria-label="Layout view"
-              className="inline-flex border border-hairline bg-inset"
+              className="inline-flex shrink-0 border border-hairline bg-inset"
             >
               <button
                 type="button"

@@ -24,6 +24,14 @@ import type {
 
 export const BUILTIN_COUPONS: Omit<CouponRecord, "_id" | "createdAt">[] = [
   {
+    code: "NOCTURNE10",
+    discountType: "percent",
+    value: 10,
+    minDays: 1,
+    active: true,
+    description: "10% Winter Night-Garage privilege on any rental duration.",
+  },
+  {
     code: "ATELIER10",
     discountType: "percent",
     value: 10,
@@ -38,6 +46,15 @@ export const BUILTIN_COUPONS: Omit<CouponRecord, "_id" | "createdAt">[] = [
     minDays: 3,
     active: true,
     description: "15% off grand touring escapes of 3 days or longer.",
+  },
+  {
+    code: "CHAUFFEUR20",
+    discountType: "fixed",
+    value: 20,
+    minDays: 1,
+    chauffeurOnly: true,
+    active: true,
+    description: "$20 off any chauffeur-driven transfer or itinerary.",
   },
   {
     code: "CHAUFFEUR50",

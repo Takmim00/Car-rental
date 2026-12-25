@@ -35,6 +35,10 @@ export {
 export { Modal, type ModalProps } from "./Modal";
 export { CarCardSkeleton, Skeleton, TableSkeleton } from "./Skeleton";
 export {
+  SpotlightSurface,
+  type SpotlightSurfaceProps,
+} from "./SpotlightSurface";
+export {
   DataTable,
   type DataTableProps,
   type TableColumn,

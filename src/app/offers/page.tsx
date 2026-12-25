@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CopyCouponButton from "@/components/offers/CopyCouponButton";
+import { SpotlightSurface } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Seasonal Offers & Privilege Codes | Carola",
@@ -55,40 +56,43 @@ export default function OffersPage() {
 
       <section className="divide-y divide-hairline">
         {OFFERS.map((offer) => (
-          <article
+          <SpotlightSurface
             key={offer.code}
-            className="grid grid-cols-1 items-center gap-6 px-6 py-8 sm:px-10 lg:grid-cols-12"
+            size={380}
+            className="bg-surface transition-colors hover:bg-surface-2/40"
           >
-            <div className="lg:col-span-3">
-              <span className="inline-block border border-ember bg-ember-subtle px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ember-text">
-                {offer.discount}
-              </span>
-              <div className="mt-3 font-mono text-2xl font-medium text-ink">
-                {offer.code}
+            <article className="grid grid-cols-1 items-center gap-6 px-6 py-8 sm:px-10 lg:grid-cols-12">
+              <div className="lg:col-span-3">
+                <span className="inline-block border border-ember bg-ember-subtle px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ember-text">
+                  {offer.discount}
+                </span>
+                <div className="mt-3 font-mono text-2xl font-medium text-ink">
+                  {offer.code}
+                </div>
               </div>
-            </div>
 
-            <div className="lg:col-span-6">
-              <h2 className="font-display text-3xl text-ink">{offer.title}</h2>
-              <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                {offer.validity}
+              <div className="lg:col-span-6">
+                <h2 className="font-display text-3xl text-ink">{offer.title}</h2>
+                <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  {offer.validity}
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-silver">
+                  {offer.terms}
+                </p>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-silver">
-                {offer.terms}
-              </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3 lg:col-span-3 lg:justify-end">
-              <CopyCouponButton code={offer.code} />
-              <Link
-                href="/fleet"
-                className="inline-flex items-center gap-1.5 bg-ember px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-white hover:bg-ember-hover"
-              >
-                <span>Apply to Fleet</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
+              <div className="flex flex-wrap items-center gap-3 lg:col-span-3 lg:justify-end">
+                <CopyCouponButton code={offer.code} />
+                <Link
+                  href="/fleet"
+                  className="cta-shimmer inline-flex items-center gap-1.5 bg-ember px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-white hover:bg-ember-hover"
+                >
+                  <span>Apply to Fleet</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          </SpotlightSurface>
         ))}
       </section>
     </div>

@@ -24,6 +24,7 @@ import {
   CarCardSkeleton,
   EmptyState,
   Input,
+  SpotlightSurface,
   carolaToast,
 } from "@/components/ui";
 import { formatCurrency, normalizeCarImage, parsePrice } from "@/lib/format";
@@ -36,14 +37,25 @@ type TabId = "bookings" | "saved" | "documents" | "notifications" | "profile";
 function AccountDashboardContent() {
   const { user, refreshProfile } = useAuth();
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get("tab") as TabId) || "bookings";
+  const urlTab = (searchParams.get("tab") as TabId) || "bookings";
   const [tab, setTab] = useState<TabId>(
     ["bookings", "saved", "documents", "notifications", "profile"].includes(
-      initialTab
+      urlTab
     )
-      ? initialTab
+      ? urlTab
       : "bookings"
   );
+
+  useEffect(() => {
+    const nextTab = (searchParams.get("tab") as TabId) || "bookings";
+    if (
+      ["bookings", "saved", "documents", "notifications", "profile"].includes(
+        nextTab
+      )
+    ) {
+      setTab(nextTab);
+    }
+  }, [searchParams]);
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [savedCars, setSavedCars] = useState<Car[]>([]);
@@ -255,9 +267,9 @@ function AccountDashboardContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1440px] border-x border-hairline">
-      {/* Header */}
-      <div className="border-b border-hairline bg-surface px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+      {/* Header & Client KPI Overview Strip */}
+      <div className="border border-hairline bg-surface p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -268,7 +280,7 @@ function AccountDashboardContent() {
                 <Badge variant="neutral">Role: {user.role}</Badge>
               )}
             </div>
-            <h1 className="mt-2 font-display text-4xl text-ink sm:text-5xl">
+            <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
               {user?.displayName || "Member Dashboard"}
             </h1>
             <p className="mt-1 font-mono text-xs text-muted">{user?.email}</p>
@@ -292,8 +304,35 @@ function AccountDashboardContent() {
           </div>
         </div>
 
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-hairline pt-6 lg:grid-cols-4">
+          {[
+            { label: "Upcoming Trips", value: upcomingBookings.length, hint: "Active & scheduled" },
+            { label: "Total Reservations", value: bookings.length, hint: "Lifetime dossier" },
+            { label: "Saved Vehicles", value: savedCars.length, hint: "Ready to reserve" },
+            {
+              label: "Licence Status",
+              value: documents.length > 0 ? "Uploaded" : "Pending",
+              hint: documents.length > 0 ? `${documents.length} file(s) on vault` : "Upload in Licence Vault",
+            },
+          ].map((kpi) => (
+            <SpotlightSurface
+              key={kpi.label}
+              size={240}
+              className="border border-hairline bg-canvas p-4"
+            >
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                {kpi.label}
+              </div>
+              <div className="mt-1.5 font-mono text-2xl font-medium tabular-nums text-ink">
+                {kpi.value}
+              </div>
+              <div className="mt-0.5 text-[11px] text-silver">{kpi.hint}</div>
+            </SpotlightSurface>
+          ))}
+        </div>
+
         {/* Navigation Tabs */}
-        <div className="mt-8 flex flex-wrap gap-2 border-t border-hairline pt-6">
+        <div className="mt-6 flex flex-wrap gap-2 border-t border-hairline pt-5">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -326,7 +365,7 @@ function AccountDashboardContent() {
       </div>
 
       {/* Body */}
-      <div className="p-4 sm:p-8">
+      <div className="py-6">
         {loading ? (
           <div className="grid gap-6 md:grid-cols-2">
             <CarCardSkeleton />
@@ -411,7 +450,7 @@ function AccountDashboardContent() {
                         key={car._id}
                         className="border border-hairline bg-surface"
                       >
-                        <div className="aspect-[16/10] bg-[#090A0C]">
+                        <div className="aspect-[16/10] bg-inset">
                           <img
                             src={normalizeCarImage(car.images?.[0])}
                             alt={car.carModel}
@@ -475,7 +514,7 @@ function AccountDashboardContent() {
                   </p>
 
                   {cloudinaryConfigMissing && (
-                    <div className="mt-4 border border-amber-500/40 bg-canvas p-3 text-xs text-silver">
+                    <div className="mt-4 border border-status-warning/40 bg-canvas p-3 text-xs text-silver">
                       Add <code>CLOUDINARY_API_KEY</code> and{" "}
                       <code>CLOUDINARY_API_SECRET</code> to{" "}
                       <code>.env.local</code> to enable private authenticated uploads.
@@ -703,7 +742,7 @@ function BookingRow({ booking }: { booking: Booking }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 p-5">
       <div className="flex items-center gap-4">
-        <div className="h-16 w-24 shrink-0 overflow-hidden bg-[#090A0C]">
+        <div className="h-16 w-24 shrink-0 overflow-hidden bg-inset">
           <img
             src={normalizeCarImage(booking.image)}
             alt={booking.carModel}

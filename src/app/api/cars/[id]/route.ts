@@ -48,7 +48,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     }
 
     const isOwner =
-      String(existing.email || "").toLowerCase() === session.email ||
+      String(existing.email || "").toLowerCase() === session.email.toLowerCase() ||
       (existing.ownerUid && existing.ownerUid === session.uid);
 
     if (session.role !== "admin" && !isOwner) {
